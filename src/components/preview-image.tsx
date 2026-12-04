@@ -1,10 +1,99 @@
-/** Preview foto karya. ponytail: picsum (gambar random internet) — ganti signed URL preview dari API saat backend jalan. */
-export function PreviewImage({ seed = "karya", className = "" }: { seed?: string; className?: string }) {
+import { useEffect, useState } from "react";
+
+interface PreviewImageProps {
+  /** Seed gambar random (picsum) — satu seed = satu gambar tetap. */
+  seed?: string;
+  className?: string;
+}
+
+const LOGO = "/logo-header.svg";
+
+/**
+ * Preview klien: gambar picsum di-composite dengan watermark logo KunciKarya
+ * lewat canvas → hasil dataURL JPEG resolusi diturunkan (900×600, q 0.72).
+ * "Save image as" menyimpan file yang SUDAH ber-watermark; klik kanan & drag
+ * diblokir. ponytail: proteksi level UX, bukan DRM — saat backend jalan,
+ * pindahkan komposit ke server (signed URL ber-watermark) supaya file asli
+ * tidak pernah dikirim ke browser.
+ */
+export function PreviewImage({ seed = "karya", className = "" }: PreviewImageProps) {
+  const [state, setState] = useState<{ src: string; wm: boolean }>({ src: "", wm: false });
+
+  useEffect(() => {
+    let alive = true;
+    const src = `https://picsum.photos/seed/${encodeURIComponent(seed)}/900/600`;
+    const base = new Image();
+    base.crossOrigin = "anonymous";
+    const logo = new Image();
+    let ready = 0;
+
+    const compose = () => {
+      if (!alive || ready < 2) return;
+      try {
+        const c = document.createElement("canvas");
+        c.width = 900;
+        c.height = 600;
+        const ctx = c.getContext("2d");
+        if (!ctx) throw new Error("no 2d");
+        ctx.drawImage(base, 0, 0, 900, 600);
+        const lw = 150;
+        const lh = lw * (34 / 149); // rasio aset logo 149×34
+        ctx.save();
+        ctx.globalAlpha = 0.18;
+        ctx.translate(450, 300);
+        ctx.rotate(-Math.PI / 5);
+        for (let x = -1200; x <= 1200; x += 260) {
+          for (let y = -1200; y <= 1200; y += 120) {
+            ctx.drawImage(logo, x - lw / 2, y - lh / 2, lw, lh);
+          }
+        }
+        ctx.restore();
+        setState({ src: c.toDataURL("image/jpeg", 0.72), wm: true });
+      } catch {
+        setState({ src, wm: false }); // canvas gagal (CORS) → polos + overlay CSS
+      }
+    };
+
+    base.onload = () => {
+      ready++;
+      compose();
+    };
+    logo.onload = () => {
+      ready++;
+      compose();
+    };
+    base.onerror = () => {
+      if (alive) setState({ src, wm: false });
+    };
+    base.src = src;
+    logo.src = LOGO;
+    return () => {
+      alive = false;
+    };
+  }, [seed]);
+
   return (
-    <img
-      src={`https://picsum.photos/seed/${encodeURIComponent(seed)}/1200/800`}
-      alt="Preview karya"
-      className={`bg-surface object-cover ${className}`}
-    />
+    <div
+      className={`relative overflow-hidden bg-surface ${className}`}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {state.src && (
+        <img
+          src={state.src}
+          alt="Preview karya"
+          draggable={false}
+          className="h-full w-full object-cover"
+        />
+      )}
+      {!state.wm && state.src && (
+        <img
+          src={LOGO}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-contain opacity-20"
+        />
+      )}
+    </div>
   );
 }
