@@ -68,13 +68,13 @@ Input + label (wajib, a11y via `htmlFor`) + hint opsional. Tinggi 56px, radius 2
 
 ## Logo — `components/logo.tsx`
 
-Aset resmi `public/logo-header.png` (wordmark + K outline, PNG transparan), dirender via `<img>`.
+Aset resmi `public/logo-header.svg` (wordmark + K outline), dirender via `<img>`.
 
 | Prop | Tipe | Default | Keterangan |
 | --- | --- | --- | --- |
 | `height` | `number` | `28` | Tinggi logo; footer pakai 22 |
 
-Favicon browser: `public/logo-icon.png` (icon K), direferensikan di `index.html`.
+Favicon browser: `public/logo-icon.svg` (icon K), direferensikan di `index.html`.
 
 ## Footer — `components/footer.tsx`
 
