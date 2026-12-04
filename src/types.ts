@@ -1,5 +1,5 @@
 /** Status proyek di sisi pekerja. */
-export type ProjectStatus = "terkunci" | "revisi" | "lunas";
+export type ProjectStatus = "terkunci" | "lunas";
 
 /** Satu baris proyek pada dashboard (mock; nanti dari API). */
 export interface Project {
@@ -11,4 +11,6 @@ export interface Project {
   status: ProjectStatus;
   /** Slug portal publik `/p/{slug}` — hanya pekerja yang memegang link ini. */
   slug: string;
+  /** Nama client (mock; nanti relasi ke tabel clients). */
+  client: string;
 }

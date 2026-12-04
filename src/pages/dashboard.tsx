@@ -7,9 +7,8 @@ import { projects, statusLabel } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 import type { Project, ProjectStatus } from "../types";
 
-const badgeTone: Record<ProjectStatus, "locked" | "revisi" | "paid"> = {
+const badgeTone: Record<ProjectStatus, "locked" | "paid"> = {
   terkunci: "locked",
-  revisi: "revisi",
   lunas: "paid",
 };
 
@@ -97,12 +96,16 @@ export default function Dashboard() {
               </div>
                 <div className="flex items-center justify-end gap-3">
                   <RowAction project={p} copied={copied === p.slug} onCopy={() => copyLink(p.slug)} />
-                  <Link to={`/proyek/${p.id}/edit`} aria-label={`Edit ${p.name}`} className="text-muted hover:text-ink">
-                    <PencilIcon />
-                  </Link>
-                  <Link to={`/proyek/${p.id}/hapus`} aria-label={`Hapus ${p.name}`} className="text-muted hover:text-ink">
-                    <TrashIcon />
-                  </Link>
+                  {p.status === "terkunci" && (
+                    <Link to={`/proyek/${p.id}/edit`} aria-label={`Edit ${p.name}`} className="text-muted hover:text-ink">
+                      <PencilIcon />
+                    </Link>
+                  )}
+                  {p.status === "lunas" && (
+                    <Link to={`/proyek/${p.id}/hapus`} aria-label={`Hapus ${p.name}`} className="text-muted hover:text-ink">
+                      <TrashIcon />
+                    </Link>
+                  )}
                 </div>
             </div>
           ))}
@@ -121,17 +124,15 @@ function RowAction({ project, copied, onCopy }: { project: Project; copied: bool
       </Link>
     );
   }
-  if (project.status === "revisi") {
-    return (
-      <Link to={`/proyek/${project.id}/edit`} className={buttonClasses("outline", "sm")}>
-        <UploadIcon /> Unggah Ulang
-      </Link>
-    );
-  }
   return (
-    <button type="button" onClick={onCopy} className={buttonClasses("outline", "sm")}>
-      <LinkIcon /> {copied ? "Tersalin!" : "Salin Link Portal"}
-    </button>
+    <>
+      <button type="button" onClick={onCopy} className={buttonClasses("outline", "sm")}>
+        <LinkIcon /> {copied ? "Tersalin!" : "Salin Link Portal"}
+      </button>
+      <Link to={`/proyek/${project.id}/invoice`} className={buttonClasses("outline", "sm")}>
+        <DocIcon /> Lihat Invoice
+      </Link>
+    </>
   );
 }
 
@@ -140,13 +141,6 @@ function LinkIcon() {
   return (
     <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
       <path d="M9.5 14.5 14.5 9.5M8 12 6 14a3 3 0 1 0 4 4l2-2M16 12l2-2a3 3 0 1 0-4-4l-2 2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function UploadIcon() {
-  return (
-    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-      <path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

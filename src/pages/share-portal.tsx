@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
+import { getProject } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 
 const demo = {
@@ -32,15 +33,25 @@ export default function SharePortal() {
   const { id = "p1" } = useParams();
   const location = useLocation();
   const state = (location.state ?? null) as PortalState | null;
+  // Prioritas: state dari form buat proyek → proyek mock by id → demo.
+  const project = getProject(id);
   const data = state
     ? { name: state.name, client: state.client, price: state.price, files: state.files }
-    : demo;
+    : project
+      ? {
+          name: project.name,
+          client: project.client,
+          price: project.price,
+          // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
+          files: Array.from({ length: project.files }, (_, i) => `${project.slug}-${String(i + 1).padStart(2, "0")}.jpg`),
+        }
+      : demo;
+  const url = `kuncikarya.id/p/${project?.slug ?? id}`;
   const watermarkOn = state?.watermark ?? true;
   const stepsData = steps.map((s) =>
     s.n === "02" ? { ...s, body: `Bayar ${formatIDR(data.price)} via QRIS / VA.` } : s,
   );
   const [copied, setCopied] = useState(false);
-  const url = `kuncikarya.id/p/${id === "p1" ? "koleksi-raya" : id}`;
 
   async function copy() {
     try {
