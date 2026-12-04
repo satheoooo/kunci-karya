@@ -39,11 +39,7 @@ export default function Dashboard() {
       <div className="flex items-start justify-between gap-6">
         <div className="flex flex-col gap-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RUANG KERJA KREATIF</p>
-          <h1 className="max-w-[720px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">
-            Fokus berkarya
-            <br />
-            Bayaran terjaga.
-          </h1>
+          <h1 className="text-[64px] font-bold leading-[1.05] tracking-[-0.03em]">Fokus berkarya Bayaran terjaga.</h1>
           <p className="text-[15px] text-muted">Selamat pagi, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
         </div>
         <p className="hidden shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:block">
@@ -58,13 +54,13 @@ export default function Dashboard() {
             <p className="text-sm font-medium text-muted">{s.label}</p>
             <div className="flex items-center gap-4">
               <p className="text-[30px] font-semibold tracking-[-0.02em]">{s.value}</p>
-              {"badge" in s ? <Badge tone="pro">{s.badge}</Badge> : null}
               {"action" in s ? (
                 <button className="rounded-pill border border-border bg-canvas px-5 py-2.5 text-sm font-semibold" type="button">
                   {s.action}
                 </button>
               ) : null}
             </div>
+            {"badge" in s ? <Badge tone="pro">{s.badge}</Badge> : null}
             {"caption" in s ? <p className="text-[13px] text-muted">{s.caption}</p> : null}
           </div>
         ))}
