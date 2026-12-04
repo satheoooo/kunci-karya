@@ -68,11 +68,7 @@ export default function CreateProject() {
 
       <div className="flex flex-col gap-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PROYEK BARU / 01</p>
-        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">
-          Karya selesai
-          <br />
-          Saatnya mengunci.
-        </h1>
+        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Karya selesai Saatnya mengunci.</h1>
         <p className="max-w-[640px] text-[15px] text-muted">
           Bagian preview dengan tenang. File HD hanya terbuka setelah pelunasan.
         </p>
@@ -172,9 +168,9 @@ export default function CreateProject() {
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <LockIcon /> Detail & pembayaran
           </h2>
-          <Field id="nama" label="Nama Projek" defaultValue="Foto Katalog — Koleksi Raya" />
-          <Field id="client" label="Nama Client" defaultValue="Rina — Nara Studio" />
-          <Field id="nominal" label="Nominal Pelunasan (Rp)" defaultValue="Rp2.500.000" emphasized />
+          <Field id="nama" label="Nama Projek" />
+          <Field id="client" label="Nama Client" />
+          <Field id="nominal" label="Nominal Pelunasan (Rp)" emphasized />
           <hr className="border-border" />
           <p className="flex items-start gap-2 text-xs text-muted">
             <LockIcon className="mt-0.5 size-4 shrink-0" />

@@ -4,10 +4,10 @@ import { buttonClasses } from "./button";
 import { Footer } from "./footer";
 import { Logo } from "./logo";
 
-const links = ["Proyek", "Saldo", "Pengaturan"];
+const links = ["Proyek", "Pendapatan", "Pengaturan"];
 
 /**
- * Layout SISI PEKERJA. Header: logo + nav Proyek/Saldo/Pengaturan + CTA +
+ * Layout SISI PEKERJA. Header: logo + nav Proyek/Pendapatan/Pengaturan + CTA +
  * avatar (sesuai Figma 01). Akses ke portal klien SENGAJA tidak ada di sini —
  * halaman kerja hanya menautkan ke rute kerja (`/onboarding`, `/proyek/:id/...`).
  */
