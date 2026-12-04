@@ -28,10 +28,12 @@ export default function Success() {
           <h2 className="text-xl font-semibold">File HD</h2>
           <Badge tone="paid">Terbuka</Badge>
         </div>
-        <ul className="divide-y divide-border">
+        <ul className="max-h-72 divide-y divide-border overflow-y-auto pr-1 [scrollbar-width:thin]">
           {portalDemo.files.map((f) => (
             <li key={f} className="flex items-center justify-between gap-4 py-4">
-              <span className="text-sm font-medium">{f}</span>
+              <span className="min-w-0 truncate text-sm font-medium" title={f}>
+                {f}
+              </span>
               {/* ponytail: href mock — ganti signed URL berbatas waktu dari backend. */}
               <a
                 href="#"

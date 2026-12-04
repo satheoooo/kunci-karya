@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
@@ -7,7 +7,10 @@ import { portalDemo } from "../lib/mock";
 
 export default function ClientPortal() {
   const { token = "" } = useParams();
+  const files = portalDemo.files;
   const [active, setActive] = useState(0);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const scrollStrip = (dir: 1 | -1) => stripRef.current?.scrollBy({ left: dir * 352, behavior: "smooth" });
 
   return (
     <div className="flex flex-col gap-8">
@@ -21,34 +24,67 @@ export default function ClientPortal() {
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
         {/* Preview + thumbnail */}
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
             <PreviewImage seed={`karya-${active}`} className="aspect-[3/2] w-full" />
             <span className="absolute left-4 top-4">
               <Badge tone="locked">File HD Terkunci</Badge>
             </span>
+            {/* Nama file aktif — biar client tahu harus nyebut apa saat revisi */}
+            <p
+              title={files[active]}
+              className="absolute right-4 top-4 max-w-[45%] truncate rounded-pill bg-canvas/90 px-3 py-1.5 text-[11px] font-semibold"
+            >
+              {files[active]}
+            </p>
             <p className="absolute bottom-4 right-4 rounded-pill bg-canvas/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em]">
               PREVIEW · BUKAN FILE ASLI
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-4">
-            {[0, 1, 2].map((i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setActive(i)}
-                aria-pressed={active === i}
-                aria-label={`Preview ${i + 1}`}
-                className={
-                  "overflow-hidden rounded-card border transition " +
-                  (active === i ? "border-ink" : "border-border opacity-70 hover:opacity-100")
-                }
-              >
-                <PreviewImage seed={`karya-${i}`} className="aspect-[4/3] w-full" />
-              </button>
-            ))}
+          {/* Strip thumbnail: geser horizontal, semua file bisa dipreview */}
+          <div className="relative">
+            <div ref={stripRef} className="flex snap-x gap-4 overflow-x-auto pb-1 [scrollbar-width:thin]">
+              {files.map((f, i) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-pressed={active === i}
+                  aria-label={`Preview ${f}`}
+                  className="group w-44 shrink-0 snap-start text-left"
+                >
+                  <div
+                    className={
+                      "overflow-hidden rounded-card border transition " +
+                      (active === i ? "border-ink" : "border-border opacity-70 group-hover:opacity-100")
+                    }
+                  >
+                    <PreviewImage seed={`karya-${i}`} className="aspect-[4/3] w-full" />
+                  </div>
+                  <span className="mt-1.5 block truncate text-xs text-muted" title={f}>
+                    {f}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label="Geser ke kiri"
+              onClick={() => scrollStrip(-1)}
+              className="absolute -left-3 top-[calc(50%-12px)] grid size-8 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              aria-label="Geser ke kanan"
+              onClick={() => scrollStrip(1)}
+              className="absolute -right-3 top-[calc(50%-12px)] grid size-8 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
+            >
+              ›
+            </button>
           </div>
         </div>
 
@@ -63,17 +99,21 @@ export default function ClientPortal() {
             <p className="text-sm text-muted">Belum dibayar · tidak ada potongan tersembunyi</p>
           </div>
           <hr className="border-border" />
-          <ul className="flex flex-col gap-2 text-sm">
+          <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1 text-sm [scrollbar-width:thin]">
             {portalDemo.files.map((f) => (
               <li key={f} className="flex items-center justify-between gap-3">
-                <span className="truncate">{f}</span>
-                <span className="text-xs text-muted">HQ</span>
+                <span className="min-w-0 truncate" title={f}>
+                  {f}
+                </span>
+                <span className="shrink-0 text-xs text-muted">HQ</span>
               </li>
             ))}
-            <li className="flex items-center justify-between gap-3 text-muted">
-              <span>+ {portalDemo.filesLocked} file lain</span>
-              <span className="text-xs">terkunci</span>
-            </li>
+            {portalDemo.filesLocked > 0 && (
+              <li className="flex items-center justify-between gap-3 text-muted">
+                <span>+ {portalDemo.filesLocked} file lain</span>
+                <span className="text-xs">terkunci</span>
+              </li>
+            )}
           </ul>
           <hr className="border-border" />
           <Link to={`/p/${token}/bayar`} className={buttonClasses("lime", "lg") + " w-full"}>
