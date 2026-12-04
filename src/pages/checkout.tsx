@@ -8,6 +8,25 @@ import { portalDemo } from "../lib/mock";
 type Method = "qris" | "va";
 
 const vaNumber = "8808 0812 3456 7890";
+// ponytail: QR statis dari qrserver — ganti QR dinamis berisi payload Midtrans/Xendit saat backend jalan.
+const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=${encodeURIComponent(
+  "KUNCIKARYA|INV/2026/12/0042|Rp2.500.000",
+)}`;
+
+const steps: Record<Method, string[]> = {
+  qris: [
+    "Buka aplikasi pembayaran (GoPay, OVO, DANA, ShopeePay, atau m-banking).",
+    "Pilih menu Scan QR / Bayar QRIS.",
+    "Arahkan kamera ke kode QR — nominal otomatis terisi.",
+    "Konfirmasi dan selesaikan pembayaran.",
+  ],
+  va: [
+    "Buka m-banking atau ATM — dari bank apa saja.",
+    "Pilih menu Transfer → Virtual Account.",
+    "Masukkan nomor VA di atas, pastikan nama penerima KunciKarya.",
+    "Cek nominal, konfirmasi, lalu simpan bukti transfer.",
+  ],
+};
 
 /** Halaman 04 Figma — pembayaran QRIS / Virtual Account. */
 export default function Checkout() {
@@ -76,8 +95,8 @@ export default function Checkout() {
           <div className="flex flex-col items-center gap-4 rounded-lg bg-surface p-8">
             {method === "qris" ? (
               <>
-                <div aria-hidden="true" className="size-52 bg-canvas p-4">
-                  <div className="size-full opacity-90 [background-image:repeating-linear-gradient(90deg,#111_0_8px,transparent_8px_16px),repeating-linear-gradient(#111_0_8px,transparent_8px_16px)] [background-size:16px_16px]" />
+                <div className="rounded-card bg-canvas p-4">
+                  <img src={qrSrc} alt="Kode QR pembayaran QRIS" className="size-52" />
                 </div>
                 <p className="text-sm text-muted">Scan pakai aplikasi pembayaran apa pun.</p>
               </>
@@ -90,6 +109,30 @@ export default function Checkout() {
                 </Button>
                 <p className="text-xs text-muted">a.n. KunciKarya · BCA Virtual Account</p>
               </>
+            )}
+          </div>
+
+          {/* Langkah pembayaran */}
+          <div className="flex flex-col gap-3">
+            <p className="text-xs font-medium">Langkah pembayaran</p>
+            <ol className="flex flex-col gap-2.5">
+              {steps[method].map((s, i) => (
+                <li key={s} className="flex items-start gap-3 text-sm text-muted">
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-border bg-canvas text-[11px] font-semibold text-ink"
+                  >
+                    {i + 1}
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+            {method === "va" && (
+              <p className="text-xs text-muted">
+                Nomor VA bisa dibayar dari bank mana pun (BCA, Mandiri, BNI, BRI, dll.) — nama penerima
+                tetap tampil KunciKarya.
+              </p>
             )}
           </div>
         </div>
