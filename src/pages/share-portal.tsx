@@ -1,0 +1,153 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Badge } from "../components/badge";
+import { Button, buttonClasses } from "../components/button";
+import { Card, Panel } from "../components/card";
+import { formatIDR } from "../lib/utils";
+
+const demo = {
+  name: "Foto Katalog — Koleksi Raya",
+  client: "Rina — Nara Studio",
+  price: 2_500_000,
+  files: ["Koleksi-Raya_01.jpg", "Katalog-Raya_Final.zip"],
+};
+
+const steps = [
+  { n: "01", title: "Client melihat preview", body: "Karya tampil dengan watermark." },
+  { n: "02", title: "Client melakukan pelunasan", body: "Bayar Rp2.500.000 via QRIS / VA." },
+  { n: "03", title: "File HD terbuka otomatis", body: "Client bisa mengunduh file asli." },
+];
+
+/** Halaman 03 Figma — portal siap dibagikan (sisi pekerja). */
+export default function SharePortal() {
+  const { id = "p1" } = useParams();
+  const [copied, setCopied] = useState(false);
+  const url = `kuncikarya.id/p/${id === "p1" ? "koleksi-raya" : id}`;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(`https://${url}`);
+    } catch {
+      // Clipboard ditolak — abaikan.
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
+  return (
+    <div className="mx-auto flex max-w-[1100px] flex-col gap-10">
+      <div className="flex flex-col gap-3">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-status-paid-ink">
+          <span aria-hidden="true">✓</span> PORTAL SIAP DIBAGIKAN
+        </p>
+        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Karya terkunci Tinggal bagikan.</h1>
+        <p className="text-[15px] text-muted">Kirim link ke client. Preview bisa dilihat, file HD tetap terlindungi.</p>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+        {/* Share panel */}
+        <Card className="flex flex-col gap-6 p-8">
+          <div>
+            <h2 className="text-xl font-semibold">Satu link untuk semuanya.</h2>
+            <p className="text-sm text-muted">Preview, revisi, dan pelunasan dalam satu portal.</p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="portal-link" className="text-xs font-medium">
+              Link portal client
+            </label>
+            <div className="flex items-center rounded-lg bg-surface px-4 py-3">
+              <input id="portal-link" readOnly value={url} className="w-full bg-transparent text-sm outline-none" />
+              <button type="button" onClick={copy} aria-label="Salin link" className="text-muted hover:text-ink">
+                ⧉
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Button variant="ink" onClick={copy}>
+              {copied ? "Tersalin!" : "Salin Link Portal"}
+            </Button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`Lihat karya: https://${url}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonClasses("lime", "md")}
+            >
+              Bagikan via WhatsApp
+            </a>
+          </div>
+
+          <hr className="border-border" />
+
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-medium">Pesan untuk client</p>
+            <p className="text-sm leading-relaxed text-muted">
+              Halo Rina, karya untuk Foto Katalog — Koleksi Raya sudah siap! Silakan lihat preview dan selesaikan
+              pelunasan {formatIDR(demo.price)} melalui link portal ini. File HD otomatis terbuka setelah pembayaran.
+            </p>
+          </div>
+        </Card>
+
+        {/* Ringkasan proyek */}
+        <Panel className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RINGKASAN PROYEK</p>
+            <Badge tone="locked">Terkunci</Badge>
+          </div>
+          <div>
+            <p className="text-lg font-semibold">{demo.name}</p>
+            <p className="text-sm text-muted">{demo.client}</p>
+          </div>
+          <hr className="border-border" />
+          <div>
+            <p className="text-xs text-muted">Menunggu pelunasan</p>
+            <p className="text-2xl font-bold">{formatIDR(demo.price)}</p>
+            <p className="text-xs text-muted">Pembayaran via QRIS / Virtual Account</p>
+          </div>
+          <hr className="border-border" />
+          <p className="text-sm font-semibold">{demo.files.length} file HD terlindungi</p>
+          <ul className="flex flex-col gap-2 text-sm">
+            {demo.files.map((f) => (
+              <li key={f} className="flex items-center gap-2">
+                <span className="text-muted" aria-hidden="true">
+                  ▤
+                </span>
+                {f}
+              </li>
+            ))}
+            <li className="flex items-center gap-2">
+              <span className="text-muted" aria-hidden="true">
+                🔒
+              </span>
+              Auto-Watermark aktif untuk preview
+            </li>
+          </ul>
+          <hr className="border-border" />
+          <div className="grid grid-cols-2 gap-3">
+            <Link to={`/proyek/${id}/edit`} className={buttonClasses("outline", "md")}>
+              Edit Proyek
+            </Link>
+            <Link to={`/proyek/${id}/hapus`} className={buttonClasses("outline", "md")}>
+              Hapus Proyek
+            </Link>
+          </div>
+        </Panel>
+      </div>
+
+      {/* Langkah selanjutnya */}
+      <section className="flex flex-col gap-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">SETELAH LINK DIBAGIKAN</p>
+        <div className="grid gap-6 md:grid-cols-3">
+          {steps.map((s) => (
+            <div key={s.n} className="flex flex-col gap-2">
+              <p className="text-sm font-semibold">{s.n}</p>
+              <p className="font-semibold">{s.title}</p>
+              <p className="text-sm text-muted">{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

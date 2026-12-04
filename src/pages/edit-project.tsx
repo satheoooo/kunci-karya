@@ -1,0 +1,146 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Badge } from "../components/badge";
+import { Button } from "../components/button";
+import { Field } from "../components/field";
+import { getProject, statusLabel } from "../lib/mock";
+
+function formatBytes(n: number): string {
+  if (n >= 1_048_576) return `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`;
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${n} B`;
+}
+
+/** Halaman 04a/b Figma — edit proyek: detail + kelola file (hapus/tambah gambar). */
+export default function EditProject() {
+  const { id = "p1" } = useParams();
+  const navigate = useNavigate();
+  const project = getProject(id) ?? getProject("p1")!;
+
+  // ponytail: file existing mock — nanti dari API. Hapus di sini hanya state lokal.
+  const [existing, setExisting] = useState(["Koleksi-Raya_01.jpg", "Koleksi-Raya_02.jpg", "Katalog-Raya_Final.pdf"]);
+  const [added, setAdded] = useState<File[]>([]);
+
+  function addFiles(list: FileList | null) {
+    if (!list?.length) return;
+    setAdded((prev) => [...prev, ...Array.from(list)]);
+  }
+
+  const total = existing.length + added.length;
+
+  return (
+    <div className="mx-auto flex max-w-[720px] flex-col gap-8">
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">KELOLA PROYEK</p>
+        <Badge tone={project.status === "lunas" ? "paid" : "locked"}>{statusLabel[project.status]}</Badge>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Edit proyek</h1>
+        <p className="text-sm text-muted">Perbarui detail dan file sebelum client melunasi pembayaran.</p>
+      </div>
+
+      <form
+        className="flex flex-col gap-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          navigate(`/proyek/${id}/bagikan`);
+        }}
+      >
+        <Field id="nama" label="Nama Proyek" defaultValue={project.name} />
+        <Field id="client" label="Nama Client" defaultValue="Rina — Nara Studio" />
+        <Field
+          id="nominal"
+          label="Nominal Pelunasan (Rp)"
+          defaultValue={`Rp${new Intl.NumberFormat("id-ID").format(project.price)}`}
+        />
+
+        {/* Kelola file: daftar muncul hanya saat ada file */}
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">File karya</h2>
+            <span className="text-xs text-muted">{total} file</span>
+          </div>
+
+          <label
+            htmlFor="tambah-file"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-card border border-dashed border-border px-6 py-5 text-sm font-semibold transition-colors hover:bg-surface"
+          >
+            + Tambah file
+            <input
+              id="tambah-file"
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,application/pdf,video/mp4"
+              className="sr-only"
+              onChange={(e) => {
+                addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+
+          {total > 0 ? (
+            <ul className="divide-y divide-border rounded-card border border-border">
+              {existing.map((f) => (
+                <li key={f} className="flex items-center gap-4 px-5 py-4">
+                  <span className="grid size-10 place-items-center rounded-lg bg-surface text-muted" aria-hidden="true">
+                    ▦
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{f}</p>
+                    <p className="text-xs text-muted">tersimpan</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExisting((prev) => prev.filter((x) => x !== f))}
+                    aria-label={`Hapus ${f}`}
+                    className="cursor-pointer text-muted hover:text-ink"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+              {added.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="flex items-center gap-4 px-5 py-4">
+                  <span className="grid size-10 place-items-center rounded-lg bg-surface text-muted" aria-hidden="true">
+                    ▦
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{f.name}</p>
+                    <p className="text-xs text-status-paid-ink">baru · {formatBytes(f.size)}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAdded((prev) => prev.filter((_, x) => x !== i))}
+                    aria-label={`Hapus ${f.name}`}
+                    className="cursor-pointer text-muted hover:text-ink"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-xl bg-status-locked p-4 text-sm text-status-locked-ink">
+              Semua file dihapus — proyek tidak bisa disimpan tanpa file.
+            </p>
+          )}
+        </section>
+
+        <p className="rounded-xl bg-surface p-4 text-sm text-muted">
+          Link portal tetap sama. File HD dan watermark tetap terlindungi sampai pembayaran lunas.
+        </p>
+
+        <div className="flex justify-end gap-3">
+          <Button variant="outline" onClick={() => navigate("/")}>
+            Batal
+          </Button>
+          <Button variant="ink" type="submit" disabled={total === 0}>
+            Simpan Perubahan
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

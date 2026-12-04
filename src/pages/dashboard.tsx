@@ -1,0 +1,181 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Badge } from "../components/badge";
+import { buttonClasses } from "../components/button";
+import { Card } from "../components/card";
+import { projects, statusLabel } from "../lib/mock";
+import { formatIDR } from "../lib/utils";
+import type { Project, ProjectStatus } from "../types";
+
+const badgeTone: Record<ProjectStatus, "locked" | "revisi" | "paid"> = {
+  terkunci: "locked",
+  revisi: "revisi",
+  lunas: "paid",
+};
+
+const stats = [
+  { label: "Saldo Siap Tarik", value: "Rp4.500.000", caption: "Dana tersedia untuk rekeningmu.", action: "Tarik Saldo" },
+  { label: "Menunggu Pelunasan", value: "2 Proyek", caption: "Total Rp3.250.000 menunggu dibayar" },
+  { label: "Paket Aktif", value: "Pro · 0% Potongan", badge: "PRO AKTIF" },
+] as const;
+
+/** Halaman 01 Figma — dashboard utama pekerja kreatif. */
+export default function Dashboard() {
+  const [copied, setCopied] = useState<string | null>(null);
+
+  async function copyLink(slug: string) {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/p/${slug}`);
+    } catch {
+      // Clipboard ditolak (http non-localhost) — biarkan, tombol tetap render.
+    }
+    setCopied(slug);
+    setTimeout(() => setCopied(null), 1500);
+  }
+
+  return (
+    <div className="flex flex-col gap-12">
+      {/* Sapaan + periode */}
+      <div className="flex items-start justify-between gap-6">
+        <div className="flex flex-col gap-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RUANG KERJA KREATIF</p>
+          <h1 className="max-w-[720px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">
+            Fokus berkarya Bayaran terjaga.
+          </h1>
+          <p className="text-[15px] text-muted">Selamat pagi, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
+        </div>
+        <p className="hidden shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:block">
+          NOVEMBER 2026
+        </p>
+      </div>
+
+      {/* Ringkasan 3 kartu */}
+      <div className="grid gap-6 md:grid-cols-3">
+        {stats.map((s) => (
+          <div key={s.label} className="flex flex-col gap-2 rounded-card bg-surface p-8">
+            <p className="text-sm font-medium text-muted">{s.label}</p>
+            <div className="flex items-center gap-4">
+              <p className="text-[30px] font-semibold tracking-[-0.02em]">{s.value}</p>
+              {"badge" in s ? <Badge tone="pro">{s.badge}</Badge> : null}
+              {"action" in s ? (
+                <button className="rounded-pill border border-border bg-canvas px-5 py-2.5 text-sm font-semibold" type="button">
+                  {s.action}
+                </button>
+              ) : null}
+            </div>
+            {"caption" in s ? <p className="text-[13px] text-muted">{s.caption}</p> : null}
+          </div>
+        ))}
+      </div>
+
+      {/* Daftar proyek */}
+      <section aria-labelledby="daftar-proyek" className="flex flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <h2 id="daftar-proyek" className="text-[26px] font-semibold tracking-[-0.02em]">
+            Proyek kamu
+          </h2>
+          <Link to="#" className="text-sm font-semibold">
+            Semua proyek
+          </Link>
+        </div>
+
+        <Card className="divide-y divide-border">
+          <div className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-t-card bg-surface px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_140px_260px]">
+            <span>Nama proyek</span>
+            <span className="hidden md:block">Nominal</span>
+            <span className="hidden md:block">Status</span>
+            <span className="text-right">Aksi</span>
+          </div>
+
+          {projects.map((p) => (
+            <div
+              key={p.id}
+              className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-6 md:grid-cols-[1fr_180px_140px_260px]"
+            >
+              <div>
+                <p className="text-[17px] font-semibold">{p.name}</p>
+                <p className="text-xs text-muted">
+                  {p.category} · {p.files} berkas
+                </p>
+              </div>
+              <p className="hidden text-base font-medium md:block">{formatIDR(p.price)}</p>
+              <div className="hidden md:block">
+                <Badge tone={badgeTone[p.status]}>{statusLabel[p.status]}</Badge>
+              </div>
+                <div className="flex items-center justify-end gap-3">
+                  <RowAction project={p} copied={copied === p.slug} onCopy={() => copyLink(p.slug)} />
+                  <Link to={`/proyek/${p.id}/edit`} aria-label={`Edit ${p.name}`} className="text-muted hover:text-ink">
+                    <PencilIcon />
+                  </Link>
+                  <Link to={`/proyek/${p.id}/hapus`} aria-label={`Hapus ${p.name}`} className="text-muted hover:text-ink">
+                    <TrashIcon />
+                  </Link>
+                </div>
+            </div>
+          ))}
+        </Card>
+      </section>
+    </div>
+  );
+}
+
+/** Aksi kontekstual per-status. Semua menuju rute KERJA, bukan portal klien. */
+function RowAction({ project, copied, onCopy }: { project: Project; copied: boolean; onCopy: () => void }) {
+  if (project.status === "lunas") {
+    return (
+      <Link to={`/proyek/${project.id}/invoice`} className={buttonClasses("outline", "sm")}>
+        <DocIcon /> Lihat Invoice
+      </Link>
+    );
+  }
+  if (project.status === "revisi") {
+    return (
+      <Link to={`/proyek/${project.id}/edit`} className={buttonClasses("outline", "sm")}>
+        <UploadIcon /> Unggah Ulang
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={onCopy} className={buttonClasses("outline", "sm")}>
+      <LinkIcon /> {copied ? "Tersalin!" : "Salin Link Portal"}
+    </button>
+  );
+}
+
+const iconCls = "size-5";
+function LinkIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="M9.5 14.5 14.5 9.5M8 12 6 14a3 3 0 1 0 4 4l2-2M16 12l2-2a3 3 0 1 0-4-4l-2 2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function UploadIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function DocIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" strokeLinecap="round" />
+    </svg>
+  );
+}
+function PencilIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="m16 4 4 4M4 20l4-1 10-10-3-3L5 16l-1 4Z" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function TrashIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
