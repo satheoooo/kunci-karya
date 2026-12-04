@@ -37,6 +37,11 @@ export default function CreateProject() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [watermark, setWatermark] = useState(true);
+  const [nama, setNama] = useState("");
+  const [client, setClient] = useState("");
+  const [nominal, setNominal] = useState(""); // digit mentah — tampil diformat Rp
+  const price = Number(nominal || 0);
+  const canSubmit = files.length > 0 && nama.trim() !== "" && client.trim() !== "" && price > 0;
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
@@ -52,12 +57,14 @@ export default function CreateProject() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!files.length) {
-      inputRef.current?.focus();
+    if (!canSubmit) {
+      if (!files.length) inputRef.current?.focus();
       return;
     }
     // ponytail: belum upload ke R2 — file hanya di state; kirim ke API saat backend jalan.
-    navigate("/proyek/p1/bagikan");
+    navigate("/proyek/p1/bagikan", {
+      state: { name: nama.trim(), client: client.trim(), price, files: files.map((f) => f.name), watermark },
+    });
   }
 
   return (
@@ -168,15 +175,35 @@ export default function CreateProject() {
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <LockIcon /> Detail & pembayaran
           </h2>
-          <Field id="nama" label="Nama Projek" />
-          <Field id="client" label="Nama Client" />
-          <Field id="nominal" label="Nominal Pelunasan (Rp)" emphasized />
+          <Field
+            id="nama"
+            label="Nama Projek"
+            placeholder="mis. Foto Katalog — Koleksi Raya"
+            value={nama}
+            onChange={(e) => setNama(e.target.value)}
+          />
+          <Field
+            id="client"
+            label="Nama Client"
+            placeholder="mis. Rina — Nara Studio"
+            value={client}
+            onChange={(e) => setClient(e.target.value)}
+          />
+          <Field
+            id="nominal"
+            label="Nominal Pelunasan"
+            emphasized
+            inputMode="numeric"
+            placeholder="mis. 2.500.000"
+            value={nominal ? "Rp" + new Intl.NumberFormat("id-ID").format(price) : ""}
+            onChange={(e) => setNominal(e.target.value.replace(/\D/g, "").slice(0, 12))}
+          />
           <hr className="border-border" />
           <p className="flex items-start gap-2 text-xs text-muted">
             <LockIcon className="mt-0.5 size-4 shrink-0" />
             File HD tersimpan di storage privat dan otomatis terbuka setelah client membayar via QRIS / VA.
           </p>
-          <Button variant="ink" size="lg" className="w-full" type="submit" disabled={files.length === 0}>
+          <Button variant="ink" size="lg" className="w-full" type="submit" disabled={!canSubmit}>
             Kunci File & Buat Link Portal
           </Button>
           <p className="text-center text-[11px] text-muted">Tanpa potongan platform untuk paket Pro.</p>

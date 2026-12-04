@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
@@ -12,15 +12,33 @@ const demo = {
   files: ["Koleksi-Raya_01.jpg", "Katalog-Raya_Final.zip"],
 };
 
+/** Data yang dikirim dari halaman "Buat proyek" via navigate state. */
+interface PortalState {
+  name: string;
+  client: string;
+  price: number;
+  files: string[];
+  watermark: boolean;
+}
+
 const steps = [
   { n: "01", title: "Client melihat preview", body: "Karya tampil dengan watermark." },
-  { n: "02", title: "Client melakukan pelunasan", body: "Bayar Rp2.500.000 via QRIS / VA." },
+  { n: "02", title: "Client melakukan pelunasan", body: "" }, // body diisi formatIDR(price)
   { n: "03", title: "File HD terbuka otomatis", body: "Client bisa mengunduh file asli." },
 ];
 
 /** Halaman 03 Figma — portal siap dibagikan (sisi pekerja). */
 export default function SharePortal() {
   const { id = "p1" } = useParams();
+  const location = useLocation();
+  const state = (location.state ?? null) as PortalState | null;
+  const data = state
+    ? { name: state.name, client: state.client, price: state.price, files: state.files }
+    : demo;
+  const watermarkOn = state?.watermark ?? true;
+  const stepsData = steps.map((s) =>
+    s.n === "02" ? { ...s, body: `Bayar ${formatIDR(data.price)} via QRIS / VA.` } : s,
+  );
   const [copied, setCopied] = useState(false);
   const url = `kuncikarya.id/p/${id === "p1" ? "koleksi-raya" : id}`;
 
@@ -83,8 +101,9 @@ export default function SharePortal() {
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium">Pesan untuk client</p>
             <p className="text-sm leading-relaxed text-muted">
-              Halo Rina, karya untuk Foto Katalog — Koleksi Raya sudah siap! Silakan lihat preview dan selesaikan
-              pelunasan {formatIDR(demo.price)} melalui link portal ini. File HD otomatis terbuka setelah pembayaran.
+              Halo {data.client.split(" ")[0]}, karya untuk {data.name} sudah siap! Silakan lihat preview dan
+              selesaikan pelunasan {formatIDR(data.price)} melalui link portal ini. File HD otomatis terbuka
+              setelah pembayaran.
             </p>
           </div>
         </Card>
@@ -96,19 +115,19 @@ export default function SharePortal() {
             <Badge tone="locked">Terkunci</Badge>
           </div>
           <div>
-            <p className="text-lg font-semibold">{demo.name}</p>
-            <p className="text-sm text-muted">{demo.client}</p>
+            <p className="text-lg font-semibold">{data.name}</p>
+            <p className="text-sm text-muted">{data.client}</p>
           </div>
           <hr className="border-border" />
           <div>
             <p className="text-xs text-muted">Menunggu pelunasan</p>
-            <p className="text-2xl font-bold">{formatIDR(demo.price)}</p>
+            <p className="text-2xl font-bold">{formatIDR(data.price)}</p>
             <p className="text-xs text-muted">Pembayaran via QRIS / Virtual Account</p>
           </div>
           <hr className="border-border" />
-          <p className="text-sm font-semibold">{demo.files.length} file HD terlindungi</p>
+          <p className="text-sm font-semibold">{data.files.length} file HD terlindungi</p>
           <ul className="flex flex-col gap-2 text-sm">
-            {demo.files.map((f) => (
+            {data.files.map((f) => (
               <li key={f} className="flex items-center gap-2">
                 <span className="text-muted" aria-hidden="true">
                   ▤
@@ -120,7 +139,7 @@ export default function SharePortal() {
               <span className="text-muted" aria-hidden="true">
                 🔒
               </span>
-              Auto-Watermark aktif untuk preview
+              {watermarkOn ? "Auto-Watermark aktif untuk preview" : "Auto-Watermark nonaktif"}
             </li>
           </ul>
           <hr className="border-border" />
@@ -139,7 +158,7 @@ export default function SharePortal() {
       <section className="flex flex-col gap-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">SETELAH LINK DIBAGIKAN</p>
         <div className="grid gap-6 md:grid-cols-3">
-          {steps.map((s) => (
+          {stepsData.map((s) => (
             <div key={s.n} className="flex flex-col gap-2">
               <p className="text-sm font-semibold">{s.n}</p>
               <p className="font-semibold">{s.title}</p>
