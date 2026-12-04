@@ -36,14 +36,14 @@ export function PreviewImage({ seed = "karya", className = "" }: PreviewImagePro
         const ctx = c.getContext("2d");
         if (!ctx) throw new Error("no 2d");
         ctx.drawImage(base, 0, 0, 900, 600);
-        const lw = 150;
+        const lw = 160;
         const lh = lw * (34 / 149); // rasio aset logo 149×34
         ctx.save();
-        ctx.globalAlpha = 0.18;
+        ctx.globalAlpha = 0.32;
         ctx.translate(450, 300);
         ctx.rotate(-Math.PI / 5);
-        for (let x = -1200; x <= 1200; x += 260) {
-          for (let y = -1200; y <= 1200; y += 120) {
+        for (let x = -1200; x <= 1200; x += 230) {
+          for (let y = -1200; y <= 1200; y += 105) {
             ctx.drawImage(logo, x - lw / 2, y - lh / 2, lw, lh);
           }
         }
