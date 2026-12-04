@@ -36,3 +36,26 @@
     outline-offset: 2px;
   }
 }
+
+/* Unduh invoice = print dialog (Save as PDF). Hanya #invoice-print yang tercetak. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #invoice-print,
+  #invoice-print * {
+    visibility: visible;
+  }
+  #invoice-print {
+    position: absolute;
+    inset: 0;
+  }
+  #invoice-print .no-print {
+    display: none !important;
+  }
+  /* Badge & warna tetap tercetak */
+  #invoice-print * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

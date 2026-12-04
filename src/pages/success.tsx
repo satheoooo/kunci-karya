@@ -50,13 +50,18 @@ export default function Success() {
       </div>
 
       {/* Invoice klien (frame 06) */}
-      <div className="flex flex-col gap-6 rounded-card border border-border p-8">
+      <div id="invoice-print" className="flex flex-col gap-6 rounded-card border border-border p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">INVOICE</p>
             <p className="text-lg font-semibold">{invoiceNo}</p>
           </div>
-          <Badge tone="paid">Lunas</Badge>
+          <div className="flex flex-col items-end gap-3">
+            <Badge tone="paid">Lunas</Badge>
+            <button type="button" onClick={() => window.print()} className={buttonClasses("outline", "sm") + " no-print"}>
+              Unduh Invoice
+            </button>
+          </div>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">

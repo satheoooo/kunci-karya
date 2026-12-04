@@ -22,7 +22,7 @@ export default function WorkerInvoice() {
         <p className="text-[15px] text-muted">Invoice yang sama dilihat kedua pihak, dengan rincian berbeda.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div id="invoice-print" className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="flex flex-col gap-5 p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -67,9 +67,15 @@ export default function WorkerInvoice() {
             <p className="text-sm text-muted">a.n. Dimas Prakoso</p>
           </div>
           <p className="text-2xl font-bold">{formatIDR(net)}</p>
-          <Link to={`/proyek/${id}/bagikan`} className={buttonClasses("outline", "md") + " w-full"}>
-            Buka Proyek
-          </Link>
+          {/* Proyek lunas = portal ditutup; Buka Proyek hanya untuk yang masih terkunci. */}
+          {project.status === "terkunci" && (
+            <Link to={`/proyek/${id}/bagikan`} className={buttonClasses("outline", "md") + " w-full no-print"}>
+              Buka Proyek
+            </Link>
+          )}
+          <button type="button" onClick={() => window.print()} className={buttonClasses(project.status === "lunas" ? "ink" : "outline", "md") + " no-print w-full"}>
+            Unduh Invoice
+          </button>
           <p className="text-[11px] text-muted">Dana masuk 1×24 jam setelah pelunasan.</p>
         </Panel>
       </div>
