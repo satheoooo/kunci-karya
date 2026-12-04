@@ -100,7 +100,7 @@ export default function SharePortal() {
 
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium">Pesan untuk client</p>
-            <p className="text-sm leading-relaxed text-muted">
+            <p className="break-words text-sm leading-relaxed text-muted">
               Halo {data.client.split(" ")[0]}, karya untuk {data.name} sudah siap! Silakan lihat preview dan
               selesaikan pelunasan {formatIDR(data.price)} melalui link portal ini. File HD otomatis terbuka
               setelah pembayaran.
@@ -114,9 +114,9 @@ export default function SharePortal() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RINGKASAN PROYEK</p>
             <Badge tone="locked">Terkunci</Badge>
           </div>
-          <div>
-            <p className="text-lg font-semibold">{data.name}</p>
-            <p className="text-sm text-muted">{data.client}</p>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold">{data.name}</p>
+            <p className="truncate text-sm text-muted">{data.client}</p>
           </div>
           <hr className="border-border" />
           <div>
@@ -129,10 +129,12 @@ export default function SharePortal() {
           <ul className="flex flex-col gap-2 text-sm">
             {data.files.map((f) => (
               <li key={f} className="flex items-center gap-2">
-                <span className="text-muted" aria-hidden="true">
+                <span className="shrink-0 text-muted" aria-hidden="true">
                   ▤
                 </span>
-                {f}
+                <span className="min-w-0 truncate" title={f}>
+                  {f}
+                </span>
               </li>
             ))}
             <li className="flex items-center gap-2">
