@@ -72,7 +72,7 @@ export default function Dashboard() {
         </div>
 
         <Card className="divide-y divide-border">
-          <div className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-t-card bg-surface px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_140px_260px]">
+          <div className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-t-card bg-surface px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_150px_300px]">
             <span>Nama proyek</span>
             <span className="hidden md:block">Nominal</span>
             <span className="hidden md:block">Status</span>
@@ -82,11 +82,11 @@ export default function Dashboard() {
           {projects.map((p) => (
             <div
               key={p.id}
-              className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-6 md:grid-cols-[1fr_180px_140px_260px]"
+              className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-6 md:grid-cols-[1fr_180px_150px_300px]"
             >
-              <div>
-                <p className="text-[17px] font-semibold">{p.name}</p>
-                <p className="text-xs text-muted">
+              <div className="min-w-0">
+                <p className="truncate text-[17px] font-semibold">{p.name}</p>
+                <p className="truncate text-xs text-muted">
                   {p.category} · {p.files} berkas
                 </p>
               </div>
@@ -97,15 +97,13 @@ export default function Dashboard() {
                 <div className="flex items-center justify-end gap-3">
                   <RowAction project={p} copied={copied === p.slug} onCopy={() => copyLink(p.slug)} />
                   {p.status === "terkunci" && (
-                    <Link to={`/proyek/${p.id}/edit`} aria-label={`Edit ${p.name}`} className="text-muted hover:text-ink">
+                    <Link to={`/proyek/${p.id}/edit`} aria-label={`Edit ${p.name}`} className="shrink-0 text-muted hover:text-ink">
                       <PencilIcon />
                     </Link>
                   )}
-                  {p.status === "lunas" && (
-                    <Link to={`/proyek/${p.id}/hapus`} aria-label={`Hapus ${p.name}`} className="text-muted hover:text-ink">
-                      <TrashIcon />
-                    </Link>
-                  )}
+                  <Link to={`/proyek/${p.id}/hapus`} aria-label={`Hapus ${p.name}`} className="shrink-0 text-muted hover:text-ink">
+                    <TrashIcon />
+                  </Link>
                 </div>
             </div>
           ))}
@@ -125,14 +123,9 @@ function RowAction({ project, copied, onCopy }: { project: Project; copied: bool
     );
   }
   return (
-    <>
-      <button type="button" onClick={onCopy} className={buttonClasses("outline", "sm")}>
-        <LinkIcon /> {copied ? "Tersalin!" : "Salin Link Portal"}
-      </button>
-      <Link to={`/proyek/${project.id}/invoice`} className={buttonClasses("outline", "sm")}>
-        <DocIcon /> Lihat Invoice
-      </Link>
-    </>
+    <button type="button" onClick={onCopy} className={buttonClasses("outline", "sm") + " shrink-0 whitespace-nowrap"}>
+      <LinkIcon /> {copied ? "Tersalin!" : "Salin Link Portal"}
+    </button>
   );
 }
 
