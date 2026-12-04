@@ -95,7 +95,18 @@ Dua route layout di `src/App.tsx`:
 
 ## PreviewImage — `components/preview-image.tsx`
 
-Placeholder SVG preview ber-watermark (mock). Ganti dengan `<img>` signed URL preview dari API saat backend jalan.
+Foto picsum di-composite dengan watermark logo KunciKarya via canvas → dataURL JPEG
+(900×600, q 0.72). Klik kanan & drag diblokir; "Save image as" menyimpan file yang
+sudah ber-watermark. Fallback: kalau canvas gagal, gambar polos + overlay logo CSS.
+
+| Prop | Tipe | Default | Keterangan |
+| --- | --- | --- | --- |
+| `seed` | `string` | `"karya"` | Seed picsum — satu seed = gambar tetap |
+| `className` | `string` | `""` | Class wrapper (mis. `aspect-[3/2] w-full`) |
+
+ponytail: proteksi level UX, bukan DRM. Saat backend jalan, pindahkan komposit
+watermark ke server (signed URL ber-watermark) supaya file asli tidak pernah
+dikirim ke browser.
 
 ## Helper — `lib/utils.ts`
 

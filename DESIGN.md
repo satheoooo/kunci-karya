@@ -49,7 +49,7 @@ Shadow: tidak ada (flat, bedakan pakai border + surface).
 - **Field** — label 12px di atas, input h-14 r20; `emphasized` untuk nominal (2xl bold).
 - **Logo** — glyph K vector Figma + wordmark 700 `tracking-[-0.02em]`; header 24, footer 22.
 - **Footer** — band surface: logo+tagline, 3 tautan, hr, hak cipta + `note` kontekstual.
-- **PreviewImage** — placeholder SVG ber-watermark; ganti `<img>` signed URL saat backend jalan.
+- **PreviewImage** — foto picsum ber-watermark logo (canvas composite), klik kanan diblokir; ganti dengan signed URL ber-watermark dari server saat backend jalan.
 
 ## 5. Layout halaman
 
