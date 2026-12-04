@@ -23,7 +23,10 @@ export default function EditProject() {
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
-    setAdded((prev) => [...prev, ...Array.from(list)]);
+    // Snapshot sinkron: FileList live — input.value di-clear setelah ini, jadi
+    // updater React (deferred) harus pakai salinan, bukan FileList aslinya.
+    const copies = Array.from(list);
+    setAdded((prev) => [...prev, ...copies]);
   }
 
   const total = existing.length + added.length;

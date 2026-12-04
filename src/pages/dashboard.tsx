@@ -40,7 +40,9 @@ export default function Dashboard() {
         <div className="flex flex-col gap-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RUANG KERJA KREATIF</p>
           <h1 className="max-w-[720px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">
-            Fokus berkarya Bayaran terjaga.
+            Fokus berkarya
+            <br />
+            Bayaran terjaga.
           </h1>
           <p className="text-[15px] text-muted">Selamat pagi, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
         </div>

@@ -40,7 +40,10 @@ export default function CreateProject() {
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
-    setFiles((prev) => [...prev, ...Array.from(list)]);
+    // Snapshot sinkron: FileList live — input.value di-clear setelah ini, jadi
+    // updater React (deferred) harus pakai salinan, bukan FileList aslinya.
+    const copies = Array.from(list);
+    setFiles((prev) => [...prev, ...copies]);
   }
 
   function removeFile(index: number) {
@@ -65,7 +68,11 @@ export default function CreateProject() {
 
       <div className="flex flex-col gap-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PROYEK BARU / 01</p>
-        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Karya selesai Saatnya mengunci.</h1>
+        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">
+          Karya selesai
+          <br />
+          Saatnya mengunci.
+        </h1>
         <p className="max-w-[640px] text-[15px] text-muted">
           Bagian preview dengan tenang. File HD hanya terbuka setelah pelunasan.
         </p>

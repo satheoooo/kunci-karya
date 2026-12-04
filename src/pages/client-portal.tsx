@@ -25,7 +25,7 @@ export default function ClientPortal() {
         {/* Preview + thumbnail */}
         <div className="flex flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-            <PreviewImage className="aspect-[3/2] w-full" />
+            <PreviewImage seed={`karya-${active}`} className="aspect-[3/2] w-full" />
             <span className="absolute left-4 top-4">
               <Badge tone="locked">File HD Terkunci</Badge>
             </span>
@@ -46,7 +46,7 @@ export default function ClientPortal() {
                   (active === i ? "border-ink" : "border-border opacity-70 hover:opacity-100")
                 }
               >
-                <PreviewImage className="aspect-[4/3] w-full" />
+                <PreviewImage seed={`karya-${i}`} className="aspect-[4/3] w-full" />
               </button>
             ))}
           </div>
