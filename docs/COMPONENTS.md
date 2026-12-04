@@ -68,11 +68,13 @@ Input + label (wajib, a11y via `htmlFor`) + hint opsional. Tinggi 56px, radius 2
 
 ## Logo — `components/logo.tsx`
 
-Glyph "K" dari vector asli Figma (dua path NONZERO) + wordmark Inter 700.
+Aset resmi `public/logo-header.png` (wordmark + K outline, PNG transparan), dirender via `<img>`.
 
 | Prop | Tipe | Default | Keterangan |
 | --- | --- | --- | --- |
-| `size` | `number` | `24` | Ukuran wordmark; footer pakai 22 |
+| `height` | `number` | `28` | Tinggi logo; footer pakai 22 |
+
+Favicon browser: `public/logo-icon.png` (icon K), direferensikan di `index.html`.
 
 ## Footer — `components/footer.tsx`
 
