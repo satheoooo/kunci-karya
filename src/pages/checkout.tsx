@@ -70,7 +70,7 @@ export default function Checkout() {
                 <label
                   key={m.key}
                   className={cn(
-                    "flex cursor-pointer flex-col gap-1 rounded-card border p-5 transition",
+                    "flex cursor-pointer flex-col gap-1 rounded-card border p-5 transition-apple",
                     method === m.key ? "border-ink bg-canvas" : "border-border bg-canvas hover:bg-surface",
                   )}
                 >

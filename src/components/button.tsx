@@ -24,7 +24,7 @@ const sizes: Record<Size, string> = {
 };
 
 const base =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap [transition:transform_160ms_var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50";
 
 export interface ButtonProps extends ComponentProps<"button"> {
   variant?: Variant;

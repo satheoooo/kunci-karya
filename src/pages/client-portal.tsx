@@ -57,7 +57,7 @@ export default function ClientPortal() {
                 >
                   <div
                     className={
-                      "overflow-hidden rounded-card border transition " +
+                      "overflow-hidden rounded-card border transition-apple " +
                       (active === i ? "border-ink" : "border-border opacity-70 group-hover:opacity-100")
                     }
                   >

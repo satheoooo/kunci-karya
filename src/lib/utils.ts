@@ -7,3 +7,10 @@ export function cn(...classes: Array<string | false | null | undefined>): string
 export function formatIDR(amount: number): string {
   return "Rp" + new Intl.NumberFormat("id-ID").format(amount);
 }
+
+/** Bulan+tahun realtime, e.g. "DESEMBER 2026" (untuk label periode dashboard). */
+export function currentMonthYear(): string {
+  return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" })
+    .format(new Date())
+    .toUpperCase();
+}

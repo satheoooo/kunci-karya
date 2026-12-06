@@ -4,7 +4,7 @@ import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
 import { statusLabel, useProjects } from "../lib/mock";
-import { formatIDR } from "../lib/utils";
+import { currentMonthYear, formatIDR } from "../lib/utils";
 import type { Project, ProjectStatus } from "../types";
 
 const badgeTone: Record<ProjectStatus, "locked" | "paid"> = {
@@ -55,7 +55,7 @@ export default function Dashboard() {
           <p className="text-[15px] text-muted">Selamat pagi, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
         </div>
         <p className="hidden shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:block">
-          NOVEMBER 2026
+          {currentMonthYear()}
         </p>
       </div>
 
