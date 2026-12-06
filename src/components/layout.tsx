@@ -40,9 +40,12 @@ export function AppLayout() {
             <Link to="/proyek/baru" className={buttonClasses("ink", "md")}>
               + Buat Proyek Baru
             </Link>
-            <span
-              aria-hidden="true"
-              className="hidden size-12 rounded-full bg-gradient-to-br from-neutral-400 to-neutral-700 md:block"
+            <img
+              src="/avatar-reza.jpg"
+              alt="Foto profil Reza"
+              width={48}
+              height={48}
+              className="hidden size-12 rounded-full object-cover object-[90%_50%] md:block"
             />
           </div>
         </div>
