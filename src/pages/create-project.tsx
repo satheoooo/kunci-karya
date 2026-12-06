@@ -71,7 +71,7 @@ export default function CreateProject() {
       status: "terkunci",
       category: "Lainnya",
     });
-    navigate(`/proyek/${p.id}/bagikan`, { state: { files: files.map((f) => f.name), watermark } });
+    navigate(`/proyek/${p.id}/bagikan`);
   }
 
   return (

@@ -1,19 +1,10 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
 import { getProject } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
-
-/** Data yang dikirim dari halaman "Buat proyek" via navigate state. */
-interface PortalState {
-  name: string;
-  client: string;
-  price: number;
-  files: string[];
-  watermark: boolean;
-}
 
 const steps = [
   { n: "01", title: "Client melihat preview", body: "Karya tampil dengan watermark." },
@@ -24,12 +15,9 @@ const steps = [
 /** Halaman 03 Figma — portal siap dibagikan (sisi pekerja). */
 export default function SharePortal() {
   const { id = "p1" } = useParams();
-  const location = useLocation();
-  const state = (location.state ?? null) as PortalState | null;
   const [copied, setCopied] = useState(false);
-  // Prioritas: state dari form buat proyek → proyek mock by id.
   const project = getProject(id);
-  if (!project && !state) {
+  if (!project) {
     return (
       <div className="mx-auto flex max-w-[720px] flex-col gap-4">
         <h1 className="text-[40px] font-bold tracking-[-0.03em]">Portal tidak tersedia.</h1>
@@ -40,19 +28,12 @@ export default function SharePortal() {
       </div>
     );
   }
-  const data = state
-    ? { name: state.name, client: state.client, price: state.price, files: state.files }
-    : {
-        name: project!.name,
-        client: project!.client,
-        price: project!.price,
-        // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
-        files: Array.from({ length: project!.files }, (_, i) => `${project!.slug}-${String(i + 1).padStart(2, "0")}.jpg`),
-      };
-  const url = `kuncikarya.id/p/${project?.slug ?? id}`;
-  const watermarkOn = state?.watermark ?? true;
+  const { name, client, price, slug, files } = project;
+  const url = `kuncikarya.id/p/${slug}`;
+  // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
+  const fileNames = Array.from({ length: files }, (_, i) => `${slug}-${String(i + 1).padStart(2, "0")}.jpg`);
   const stepsData = steps.map((s) =>
-    s.n === "02" ? { ...s, body: `Bayar ${formatIDR(data.price)} via QRIS / VA.` } : s,
+    s.n === "02" ? { ...s, body: `Bayar ${formatIDR(price)} via QRIS / VA.` } : s,
   );
 
   async function copy() {
@@ -114,8 +95,8 @@ export default function SharePortal() {
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium">Pesan untuk client</p>
             <p className="break-words text-sm leading-relaxed text-muted">
-              Halo {data.client.split(" ")[0]}, karya untuk {data.name} sudah siap! Silakan lihat preview dan
-              selesaikan pelunasan {formatIDR(data.price)} melalui link portal ini. File HD otomatis terbuka
+              Halo {client.split(" ")[0]}, karya untuk {name} sudah siap! Silakan lihat preview dan
+              selesaikan pelunasan {formatIDR(price)} melalui link portal ini. File HD otomatis terbuka
               setelah pembayaran.
             </p>
           </div>
@@ -128,19 +109,19 @@ export default function SharePortal() {
             <Badge tone="locked">Terkunci</Badge>
           </div>
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">{data.name}</p>
-            <p className="truncate text-sm text-muted">{data.client}</p>
+            <p className="truncate text-lg font-semibold">{name}</p>
+            <p className="truncate text-sm text-muted">{client}</p>
           </div>
           <hr className="border-border" />
           <div>
             <p className="text-xs text-muted">Menunggu pelunasan</p>
-            <p className="text-2xl font-bold">{formatIDR(data.price)}</p>
+            <p className="text-2xl font-bold">{formatIDR(price)}</p>
             <p className="text-xs text-muted">Pembayaran via QRIS / Virtual Account</p>
           </div>
           <hr className="border-border" />
-          <p className="text-sm font-semibold">{data.files.length} file HD terlindungi</p>
+          <p className="text-sm font-semibold">{fileNames.length} file HD terlindungi</p>
           <ul className="flex flex-col gap-2 text-sm">
-            {data.files.map((f) => (
+            {fileNames.map((f) => (
               <li key={f} className="flex items-center gap-2">
                 <span className="shrink-0 text-muted" aria-hidden="true">
                   ▤
@@ -154,7 +135,7 @@ export default function SharePortal() {
               <span className="text-muted" aria-hidden="true">
                 🔒
               </span>
-              {watermarkOn ? "Auto-Watermark aktif untuk preview" : "Auto-Watermark nonaktif"}
+              Auto-Watermark aktif untuk preview
             </li>
           </ul>
           <hr className="border-border" />
