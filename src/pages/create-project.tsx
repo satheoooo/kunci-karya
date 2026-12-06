@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../components/button";
 import { Field } from "../components/field";
 import { Panel } from "../components/card";
+import { addProject } from "../lib/mock";
 
 /** Langkah pekerja: 01 unggah & atur → 02 bagikan portal. */
 function Steps({ active }: { active: 1 | 2 }) {
@@ -61,10 +62,16 @@ export default function CreateProject() {
       if (!files.length) inputRef.current?.focus();
       return;
     }
-    // ponytail: belum upload ke R2 — file hanya di state; kirim ke API saat backend jalan.
-    navigate("/proyek/p1/bagikan", {
-      state: { name: nama.trim(), client: client.trim(), price, files: files.map((f) => f.name), watermark },
+    // ponytail: belum upload ke R2 — file hanya nama; kirim ke API saat backend jalan.
+    const p = addProject({
+      name: nama.trim(),
+      client: client.trim(),
+      price,
+      files: files.length,
+      status: "terkunci",
+      category: "Lainnya",
     });
+    navigate(`/proyek/${p.id}/bagikan`, { state: { files: files.map((f) => f.name), watermark } });
   }
 
   return (

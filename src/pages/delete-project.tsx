@@ -1,14 +1,32 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
-import { getProject, statusLabel } from "../lib/mock";
+import { deleteProject, getProject, statusLabel } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 
 /** Halaman 05a/b Figma — konfirmasi hapus proyek (sisi pekerja). */
 export default function DeleteProject() {
   const { id = "p1" } = useParams();
   const navigate = useNavigate();
-  const project = getProject(id) ?? getProject("p1")!;
+  const project = getProject(id) ?? getProject("p1");
+
+  if (!project) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Proyek tidak ditemukan.</h1>
+        <p className="text-sm text-muted">Proyek mungkin sudah dihapus sebelumnya.</p>
+        <Button variant="outline" onClick={() => navigate("/")}>
+          Kembali ke dashboard
+        </Button>
+      </div>
+    );
+  }
+
+  function confirmDelete() {
+    if (!project) return;
+    deleteProject(project.id);
+    navigate("/", { replace: true });
+  }
 
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-6">
@@ -38,7 +56,7 @@ export default function DeleteProject() {
         <Button variant="outline" onClick={() => navigate("/")}>
           Batal
         </Button>
-        <Button variant="ink" onClick={() => navigate("/")}>
+        <Button variant="ink" onClick={confirmDelete}>
           Ya, Hapus Proyek
         </Button>
       </div>

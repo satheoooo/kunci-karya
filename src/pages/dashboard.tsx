@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
-import { projects, statusLabel } from "../lib/mock";
+import { statusLabel, useProjects } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 import type { Project, ProjectStatus } from "../types";
 
@@ -12,15 +12,28 @@ const badgeTone: Record<ProjectStatus, "locked" | "paid"> = {
   lunas: "paid",
 };
 
-const stats = [
-  { label: "Total Pendapatan", value: "Rp4.500.000", caption: "Akumulasi pendapatan dari semua proyek." },
-  { label: "Menunggu Pelunasan", value: "2 Proyek", caption: "Total Rp3.250.000 menunggu dibayar" },
-  { label: "Paket Aktif", value: "Pro · 0% Potongan", badge: "PRO AKTIF" },
-] as const;
+/** Ringkasan dihitung dari daftar proyek live (bukan angka hardcode). */
+function useStats(projects: Project[]) {
+  const totalPendapatan = projects.filter((p) => p.status === "lunas").reduce((s, p) => s + p.price, 0);
+  const menunggu = projects.filter((p) => p.status === "terkunci");
+  const nominalMenunggu = menunggu.reduce((s, p) => s + p.price, 0);
+  return [
+    { label: "Total Pendapatan", value: formatIDR(totalPendapatan), caption: "Akumulasi pendapatan dari proyek lunas." },
+    {
+      label: "Menunggu Pelunasan",
+      value: `${menunggu.length} Proyek`,
+      caption: nominalMenunggu > 0 ? `Total ${formatIDR(nominalMenunggu)} menunggu dibayar` : "Tidak ada proyek menunggu.",
+    },
+    { label: "Paket Aktif", value: "Pro · 0% Potongan", badge: "PRO AKTIF" },
+  ] as const;
+}
 
 /** Halaman 01 Figma — dashboard utama pekerja kreatif. */
 export default function Dashboard() {
   const [copied, setCopied] = useState<string | null>(null);
+  const projects = useProjects();
+  const stats = useStats(projects);
+  const empty = projects.length === 0;
 
   async function copyLink(slug: string) {
     try {
@@ -79,7 +92,18 @@ export default function Dashboard() {
             <span className="text-right">Aksi</span>
           </div>
 
-          {projects.map((p) => (
+          {empty ? (
+            <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+              <p className="text-base font-semibold">Belum ada proyek.</p>
+              <p className="max-w-[420px] text-sm text-muted">
+                Mulai dengan membuat proyek baru — unggah file HD, atur nominal, lalu bagikan link portal ke client.
+              </p>
+              <Link to="/proyek/baru" className={buttonClasses("ink", "md") + " mt-2"}>
+                + Buat Proyek Baru
+              </Link>
+            </div>
+          ) : (
+            projects.map((p) => (
             <div
               key={p.id}
               className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-6 md:grid-cols-[1fr_180px_150px_300px]"
@@ -106,7 +130,8 @@ export default function Dashboard() {
                   </Link>
                 </div>
             </div>
-          ))}
+            ))
+          )}
         </Card>
       </section>
     </div>

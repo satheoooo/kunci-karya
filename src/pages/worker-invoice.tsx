@@ -10,7 +10,20 @@ const feeRate = 0.05;
 /** Halaman 07 Figma — invoice sisi PEKERJA: rincian pendapatan, potongan, payout. */
 export default function WorkerInvoice() {
   const { id = "p1" } = useParams();
-  const project = getProject(id) ?? getProject("p1")!;
+  const project = getProject(id);
+
+  if (!project) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Invoice tidak tersedia.</h1>
+        <p className="text-sm text-muted">Proyek mungkin sudah dihapus. Kembali ke dashboard untuk melihat daftar proyek.</p>
+        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
+          Kembali ke dashboard
+        </Link>
+      </div>
+    );
+  }
+
   const fee = Math.round(project.price * feeRate);
   const net = project.price - fee;
 

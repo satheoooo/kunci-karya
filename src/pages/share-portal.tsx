@@ -6,13 +6,6 @@ import { Card, Panel } from "../components/card";
 import { getProject } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 
-const demo = {
-  name: "Foto Katalog — Koleksi Raya",
-  client: "Rina — Nara Studio",
-  price: 2_500_000,
-  files: ["Koleksi-Raya_01.jpg", "Katalog-Raya_Final.zip"],
-};
-
 /** Data yang dikirim dari halaman "Buat proyek" via navigate state. */
 interface PortalState {
   name: string;
@@ -35,17 +28,26 @@ export default function SharePortal() {
   const state = (location.state ?? null) as PortalState | null;
   // Prioritas: state dari form buat proyek → proyek mock by id → demo.
   const project = getProject(id);
+  if (!project && !state) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Portal tidak tersedia.</h1>
+        <p className="text-sm text-muted">Proyek mungkin sudah dihapus. Kembali ke dashboard untuk melihat daftar proyek.</p>
+        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
+          Kembali ke dashboard
+        </Link>
+      </div>
+    );
+  }
   const data = state
     ? { name: state.name, client: state.client, price: state.price, files: state.files }
-    : project
-      ? {
-          name: project.name,
-          client: project.client,
-          price: project.price,
-          // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
-          files: Array.from({ length: project.files }, (_, i) => `${project.slug}-${String(i + 1).padStart(2, "0")}.jpg`),
-        }
-      : demo;
+    : {
+        name: project!.name,
+        client: project!.client,
+        price: project!.price,
+        // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
+        files: Array.from({ length: project!.files }, (_, i) => `${project!.slug}-${String(i + 1).padStart(2, "0")}.jpg`),
+      };
   const url = `kuncikarya.id/p/${project?.slug ?? id}`;
   const watermarkOn = state?.watermark ?? true;
   const stepsData = steps.map((s) =>

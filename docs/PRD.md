@@ -1,54 +1,125 @@
-# Product Requirement Document: KunciKarya
+# PRD — KunciKarya
 
-## 1. Overview
-**Product:** KunciKarya — Micro-SaaS serah terima file & pelunasan otomatis untuk pekerja kreatif Indonesia.
-**Target:** Freelancer/desainer/editor yang mengirim file HD ke klien dengan sistem pembayaran terproteksi sebelum unduhan.
-**Masa berlaku:** MVP November 2026 (sesi UTS Kelompok 2).
+## 1. Ringkasan
 
-## 2. Masalah (Problem)
-1. **Drama telat bayar** — File sudah terkirim lewat Drive/WeTransfer, tapi pelunasan belum diterima.
-2. **Alur manual & tidak profesional** — Screenshot WA, cek mutasi bank, kirim link Drive—semua manual.
-3. **Celah pasar lokal** — Pixieset & Bonsai berbiaya USD, mahal bagi pasar lokal. Belum mendukung QRIS/VA lokal.
+KunciKarya adalah portal serah terima karya digital untuk pekerja kreatif Indonesia (fotografer, desainer, editor). Freelancer mengunggah file HD, menetapkan nominal pelunasan, lalu membagikan satu link portal ke client. Client melihat preview ber-watermark tanpa login, membayar via QRIS/VA, dan file HD terbuka otomatis begitu pembayaran terverifikasi.
 
-## 3. Solusi (Solution)
-Satu link portal yang mengenkapsulasi:
-- **Upload & set harga** — Freelancer unggah file HD, tetapkan nominal pelunasan.
-- **Auto‑watermark** — Sistem mengunci file asli dan membuat preview ber-watermark.
-- **Bayar tanpa login** — Klien buka link WA, review hasil, lalu bayar via QRIS/VA.
-- **Auto‑unlock HD** — Pembayaran terverifikasi membuka unduh file HD dan invoice secara otomatis.
+Masa berlaku dokumen: MVP.
 
-## 4. Fitur Utama (MVP)
-| Fitur | Deskripsi |
-|---|---|
-| **Client Portal** | Link unik yang bisa diakses tanpa login. Menampilkan preview file beserta watermark. |
-| **Payment Lock** | Mekanisme kunci hingga pembayaran terverifikasi via webhook QRIS/VA. |
-| **Auto‑Watermark Engine** | Real‑time watermark pada preview gambar/PDF. |
-| **Invoice Generation** | Invoice otomatis tergenerate saat pembayaran sukses. |
-| **Wallet / Payout** | Notifikasi saldo masuk, tarik saldo ke rekening kerja. |
+## 2. Latar Belakang
 
-## 5. Alur Sistem (User Flow)
-1. **Pekerja unggah** file HD & set harga → sistem membuat preview ber‑watermark + link portal.
-2. **Klien terima link** via WA/Email → review preview → bayar via QRIS/VA.
-3. **Webhook verifikasi** pembayaran → sistem membuka kunci file HD + invoice lunas.
-4. **Klien unduh** file HD & invoice dalam satu alur.
+Saat ini freelancer mengirim file lewat Google Drive atau WeTransfer dan menagih manual lewat WhatsApp. Akibatnya:
 
-## 6. Batasan & Non‑Goals (v1)
-- ❗ Watermark video (target bulan 5‑6).
-- ❗ Branding custom Pro (target bulan 5‑6).
-- ❗ Integrasi multi‑gateway payment selain QRIS/VA (MVP hanya QRIS/VA).
-- ❗ Aplikasi mobile native (web‑app cukup).
+1. **Drama telat bayar** — file sudah di tangan client, pembayaran belum masuk.
+2. **Alur manual & kurang profesional** — screenshot WA, cek mutasi bank, kirim link Drive, diulang terus.
+3. **Belum ada alat lokal** — Pixieset dan Bonsai berbayar USD dan tidak mendukung QRIS/VA.
 
-## 7. Teknis
-- **Frontend:** Next.js 14 (App Router) + Tailwind CSS v4, Inertia‑style SPA.
-- **Backend:** Laravel Rust 0.4 (Cargo) + PostgreSQL (via Supabase).
-- **Storage:** Cloudflare R2 private bucket untuk file HD & preview.
-- **Payment:** Midtrans/Xendit QRIS + VA + Whitelist WA API.
-- **Auth:** Neon auth (oauth) untuk kebijakan organasi.
-- **Reduce‑motion:** UI harus menghormati setting `prefers‑reduced‑motion` pengguna.
+Perubahan yang membuat ini mungkin sekarang: biaya egress Cloudflare R2 rendah, payment gateway lokal (Midtrans/Xendit) punya webhook QRIS/VA siap pakai, dan nomor WhatsApp Business API mulai terjangkau untuk bisnis kecil.
 
-## 8. Kriteria Selesai
-- PRD disetujui stakeholder.
-- UI melakukan transisi halus, warna & tipografi sesuai Apple HIG.
-- Alur pembayaran QRIS/VA berjalan dari unggah hingga auto‑unlock.
-- Tidak ada file HD yang bisa dibuka sebelum pembayaran lunas.
-- Tes aksesibilitas minimal WCAG AA (kontras minimum 4.5:1 untuk text).
+## 3. Tujuan & Hasil Utama
+
+**Tujuan:** pastikan file HD hanya bisa diunduh setelah client melunasi.
+
+**Key Results (SMART):**
+
+| KR | Target |
+| --- | --- |
+| KR1 | Alur unggah → portal → bayar → auto-unlock berjalan end-to-end tanpa langkah manual |
+| KR2 | 3 proyek demo dapat ditambah, diedit, dihapus dari dashboard dan daftar selalu sinkron |
+| KR3 | Waktu freelancer untuk serah terima satu proyek turun dari ~10 menit (manual) ke < 2 menit |
+
+## 4. Segmen Pasar
+
+Fokus versi pertama pada dua segmen:
+
+| Segmen | Masalah inti | Batasan |
+| --- | --- | --- |
+| **Freelancer desainer/fotografer lokal** | File sudah terkirim, pembayaran lama masuk | Harga harus jauh lebih murah dari tool luar negeri |
+| **Studio kreatif kecil (2–5 orang)** | Butuh image profesional saat menyerahkan karya ke brand | Butuh alur revisi sebelum bayar |
+
+Segmen yang sengaja ditunda: agensi besar, marketplace multi-vendor, dan kreator video berkas besar.
+
+## 5. Proposisi Nilai
+
+### Segmen 1 — Freelancer desainer/fotografer lokal
+
+- **Siapa:** Freelancer desainer & fotografer lokal.
+- **Kenapa:** Mau menyerahkan karya HD dengan pasti dibayar dulu.
+- **Sebelum:** Kirim link Drive, tagih WA, cek mutasi bank satu per satu.
+- **Bagaimana:** Satu link portal; file HD terkunci sampai pembayaran QRIS/VA terverifikasi.
+- **Sesudah:** Pelunasan otomatis terverifikasi, file HD langsung terbuka, invoice siap.
+- **Alternatif:** Google Drive + WhatsApp manual, Pixieset (USD, mahal), Bonsai (tak ada QRIS).
+
+> **Pernyataan:** KunciKarya memastikan file HD hanya terbuka setelah client melunasi, tanpa freelancer repot mengejar tagihan.
+
+### Segmen 2 — Studio kreatif kecil
+
+- **Siapa:** Studio kreatif 2–5 orang.
+- **Kenapa:** Butuh image profesional dan alur revisi sebelum client membayar.
+- **Sebelum:** Revisi lewat chat, file final dicampur di folder Drive.
+- **Bagaimana:** Portal berversi; client minta revisi di portal, freelancer unggah ulang, status tetap terkunci.
+- **Sesudah:** Satu link untuk semua revisi; riwayat jelas; pembayaran rapi.
+- **Alternatif:** Folder Drive bersama + chat WA, sering tertukar versi.
+
+> **Pernyataan:** Studio kecil tampil profesional dengan satu link portal yang mengelola revisi dan pelunasan sekaligus.
+
+## 6. Solusi
+
+### 6.1 UX / Prototipe
+
+Alur inti pekerja:
+
+```
+Dashboard  →  Buat Proyek  →  Bagikan Portal  →  (menunggu bayar)  →  Invoice Lunas
+     ↑              ↓
+     └── Edit / Hapus ──┘
+```
+
+Alur client: buka `/p/:slug` → lihat preview ber-watermark → bayar QRIS/VA → file HD + invoice terbuka.
+
+### 6.2 Fitur Utama (MVP)
+
+| Fitur | Keterangan |
+| --- | --- |
+| **Dashboard proyek** | Daftar proyek live; ringkasan pendapatan & status dihitung dari data. Tambah/hapus langsung tercermin. |
+| **Buat Proyek** | Unggah file HD, nama proyek, nama client, nominal pelunasan, toggle watermark. |
+| **Auto-Watermark** | Preview client di-overlay watermark; file asli tak pernah dikirim ke browser (ponytail: komposit di server saat backend jalan). |
+| **Portal Client** | Link unik `/p/:slug`, tanpa login. Status terkunci/lunas tampil jelas. |
+| **Edit & Hapus** | Ubah detail & kelola file; hapus proyek melalui halaman konfirmasi. |
+| **Invoice** | Sisi pekerja & client, lengkap dengan potongan platform (5%) dan payout. |
+
+### 6.3 Teknologi
+
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4, React Router.
+- **Backend (rencana):** Laravel Rust (Rust-first) + PostgreSQL.
+- **Database (rencana):** Neon Postgres.
+- **Storage:** Cloudflare R2 privat (file HD) + publik (preview ber-watermark).
+- **Pembayaran:** Midtrans/Xendit QRIS + VA, verifikasi via webhook.
+- **State (MVP):** In-memory store reaktif via `useSyncExternalStore`; diganti API + React Query saat backend jalan.
+
+### 6.4 Asumsi & Pertanyaan Terbuka
+
+- **Asumsi:** Freelancer rela bayar 0% platform (Pro) atau 5% (Starter) karena nilainya kecil dibanding risiko telat bayar.
+- **Asumsi:** Webhook QRIS/VA cukup andal; perlu retry dan idempotency key.
+- **Pertanyaan:** Berapa toleransi client menunggu konfirmasi webhook sebelum file terbuka?
+- **Pertanyaan:** Apakah watermark statis cukup, atau perlu per-client (mis. email client di watermark)?
+
+## 7. Rilis
+
+### Versi 1 (MVP)
+- Dashboard live (tambah/hapus/edit langsung tercermin).
+- Buat proyek + portal klien + invoice.
+- Auto-watermark sisi klien (ponytail: komposit di server menyusul).
+- Reduce motion & kontras sesuai Apple HIG.
+
+### Setelah MVP
+- Integrasi pembayaran QRIS/VA nyata + webhook.
+- Penyimpanan R2 + upload file HD.
+- Notifikasi WhatsApp saat pembayaran diterima.
+- Wallet & payout otomatis.
+
+### Sengaja tidak dikerjakan dulu
+- Watermark video.
+- Branding kustom paket Pro.
+- Multi-gateway selain QRIS/VA.
+- Aplikasi mobile native.

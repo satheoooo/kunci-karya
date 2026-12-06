@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Field } from "../components/field";
-import { getProject, statusLabel } from "../lib/mock";
+import { getProject, statusLabel, updateProject } from "../lib/mock";
 
 function formatBytes(n: number): string {
   if (n >= 1_048_576) return `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`;
@@ -47,6 +47,15 @@ export default function EditProject() {
         className="flex flex-col gap-6"
         onSubmit={(e) => {
           e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          const nominal = String(fd.get("nominal") ?? "").replace(/\D/g, "");
+          const price = Number(nominal || project.price);
+          updateProject(project.id, {
+            name: String(fd.get("nama") ?? project.name).trim() || project.name,
+            client: String(fd.get("client") ?? project.client).trim() || project.client,
+            price: price > 0 ? price : project.price,
+            files: total,
+          });
           navigate(`/proyek/${id}/bagikan`);
         }}
       >
