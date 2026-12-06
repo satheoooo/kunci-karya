@@ -26,7 +26,8 @@ export default function SharePortal() {
   const { id = "p1" } = useParams();
   const location = useLocation();
   const state = (location.state ?? null) as PortalState | null;
-  // Prioritas: state dari form buat proyek → proyek mock by id → demo.
+  const [copied, setCopied] = useState(false);
+  // Prioritas: state dari form buat proyek → proyek mock by id.
   const project = getProject(id);
   if (!project && !state) {
     return (
@@ -53,7 +54,6 @@ export default function SharePortal() {
   const stepsData = steps.map((s) =>
     s.n === "02" ? { ...s, body: `Bayar ${formatIDR(data.price)} via QRIS / VA.` } : s,
   );
-  const [copied, setCopied] = useState(false);
 
   async function copy() {
     try {

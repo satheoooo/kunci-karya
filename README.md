@@ -59,9 +59,10 @@ src/
   types.ts           # tipe domain (Project, ProjectStatus)
   index.css          # design tokens (Tailwind v4 @theme)
 docs/
-  COMPONENTS.md      # referensi prop komponen
-PLAN.md              # roadmap fase + keputusan alur + cara lihat sisi klien
-DESIGN.md            # design system: token, tipografi, layout, a11y
+  PRD.md         # product requirements: tujuan, segmen, fitur, rilis
+  PLAN.md        # roadmap fase + keputusan alur + cara lihat sisi klien
+  DESIGN.md      # design system: token, tipografi, layout, a11y
+  COMPONENTS.md  # referensi prop komponen
 ```
 
 ## Design Tokens (brand guideline Figma)

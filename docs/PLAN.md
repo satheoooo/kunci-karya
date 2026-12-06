@@ -7,7 +7,7 @@ Client Portal & Payment Lock. File HD terkunci sampai klien melunasi via QRIS/VA
 1. Frontend dulu (mock), backend menyusul — UI bisa diverifikasi tanpa API.
 2. Dua dunia terpisah: pekerja (`/`, `/proyek/*`) tak pernah menautkan portal klien (`/p/:token/*`).
 3. Tanpa dependensi baru sebelum benar-benar perlu (stdlib React + Tailwind v4 saja).
-4. Semua nilai UI lewat design token (lihat DESIGN.md).
+4. Semua nilai UI lewat design token (lihat docs/DESIGN.md).
 
 ## Fase 0 — Fondasi UI ✅
 
