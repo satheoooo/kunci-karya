@@ -3,23 +3,38 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
-import { portalDemo } from "../lib/mock";
+import { getPortal } from "../lib/mock";
+import { formatIDR } from "../lib/utils";
 
 export default function ClientPortal() {
   const { token = "" } = useParams();
-  const files = portalDemo.files;
+  const portal = getPortal(token);
   const [active, setActive] = useState(0);
   const stripRef = useRef<HTMLDivElement>(null);
   const scrollStrip = (dir: 1 | -1) => stripRef.current?.scrollBy({ left: dir * 352, behavior: "smooth" });
+
+  if (!portal) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Portal tidak ditemukan.</h1>
+        <p className="text-sm text-muted">Link mungkin salah ketik atau sudah dinonaktifkan pemilik karya.</p>
+        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
+          Kembali ke beranda
+        </Link>
+      </div>
+    );
+  }
+
+  const { files } = portal;
 
   return (
     <div className="flex flex-col gap-8">
       {/* Judul */}
       <div className="flex flex-col gap-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PORTAL PRIVAT · TANPA AKUN</p>
-        <h1 className="max-w-[820px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">{portalDemo.name}</h1>
+        <h1 className="max-w-[820px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">{portal.name}</h1>
         <p className="text-[15px] text-muted">
-          Karya dari <strong className="font-semibold text-ink">{portalDemo.worker}</strong> · preview ter-watermark, file
+          Karya dari <strong className="font-semibold text-ink">{portal.worker}</strong> · preview ter-watermark, file
           HD terbuka setelah pelunasan.
         </p>
       </div>
@@ -95,12 +110,12 @@ export default function ClientPortal() {
             <Badge tone="locked">Terkunci</Badge>
           </div>
           <div>
-            <p className="text-[32px] font-bold tracking-[-0.02em]">Rp3.500.000</p>
+            <p className="text-[32px] font-bold tracking-[-0.02em]">{formatIDR(portal.price)}</p>
             <p className="text-sm text-muted">Belum dibayar · tidak ada potongan tersembunyi</p>
           </div>
           <hr className="border-border" />
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1 text-sm [scrollbar-width:thin]">
-            {portalDemo.files.map((f) => (
+            {files.map((f) => (
               <li key={f} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate" title={f}>
                   {f}
@@ -108,9 +123,9 @@ export default function ClientPortal() {
                 <span className="shrink-0 text-xs text-muted">HQ</span>
               </li>
             ))}
-            {portalDemo.filesLocked > 0 && (
+            {portal.filesLocked > 0 && (
               <li className="flex items-center justify-between gap-3 text-muted">
-                <span>+ {portalDemo.filesLocked} file lain</span>
+                <span>+ {portal.filesLocked} file lain</span>
                 <span className="text-xs">terkunci</span>
               </li>
             )}

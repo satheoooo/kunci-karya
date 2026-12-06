@@ -77,8 +77,8 @@ export default function SharePortal() {
             </label>
             <div className="flex items-center rounded-lg bg-surface px-4 py-3">
               <input id="portal-link" readOnly value={url} className="w-full bg-transparent text-sm outline-none" />
-              <button type="button" onClick={copy} aria-label="Salin link" className="text-muted hover:text-ink">
-                ⧉
+              <button type="button" onClick={copy} aria-label="Salin link" className="cursor-pointer text-muted hover:text-ink">
+                <CopyIcon />
               </button>
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function SharePortal() {
             {fileNames.map((f) => (
               <li key={f} className="flex items-center gap-2">
                 <span className="shrink-0 text-muted" aria-hidden="true">
-                  ▤
+                  <FileIcon />
                 </span>
                 <span className="min-w-0 truncate" title={f}>
                   {f}
@@ -139,8 +139,8 @@ export default function SharePortal() {
               </li>
             ))}
             <li className="flex items-center gap-2">
-              <span className="text-muted" aria-hidden="true">
-                🔒
+              <span className="shrink-0 text-muted" aria-hidden="true">
+                <LockIcon />
               </span>
               Auto-Watermark aktif untuk preview
             </li>
@@ -171,5 +171,31 @@ export default function SharePortal() {
         </div>
       </section>
     </div>
+  );
+}
+
+const iconCls = "size-5";
+function CopyIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M15 5H6a1 1 0 0 0-1 1v9" strokeLinecap="round" />
+    </svg>
+  );
+}
+function FileIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
+      <path d="M14 3v5h5" strokeLinecap="round" />
+    </svg>
+  );
+}
+function LockIcon() {
+  return (
+    <svg className={iconCls} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+    </svg>
   );
 }

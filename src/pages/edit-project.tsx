@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
-import { Button } from "../components/button";
+import { Button, buttonClasses } from "../components/button";
 import { Field } from "../components/field";
 import { getProject, statusLabel, updateProject } from "../lib/mock";
 
@@ -15,11 +15,23 @@ function formatBytes(n: number): string {
 export default function EditProject() {
   const { id = "p1" } = useParams();
   const navigate = useNavigate();
-  const project = getProject(id) ?? getProject("p1")!;
+  const project = getProject(id);
 
   // ponytail: file existing mock — nanti dari API. Hapus di sini hanya state lokal.
   const [existing, setExisting] = useState(["Koleksi-Raya_01.jpg", "Koleksi-Raya_02.jpg", "Katalog-Raya_Final.pdf"]);
   const [added, setAdded] = useState<File[]>([]);
+
+  if (!project) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Proyek tidak ditemukan.</h1>
+        <p className="text-sm text-muted">Proyek mungkin sudah dihapus. Kembali ke dashboard untuk melihat daftar proyek.</p>
+        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
+          Kembali ke dashboard
+        </Link>
+      </div>
+    );
+  }
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
@@ -60,7 +72,7 @@ export default function EditProject() {
         }}
       >
         <Field id="nama" label="Nama Proyek" defaultValue={project.name} />
-        <Field id="client" label="Nama Client" defaultValue="Rina — Nara Studio" />
+        <Field id="client" label="Nama Client" defaultValue={project.client} />
         <Field
           id="nominal"
           label="Nominal Pelunasan (Rp)"

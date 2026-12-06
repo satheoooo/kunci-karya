@@ -14,3 +14,14 @@ export interface Project {
   /** Nama client (mock; nanti relasi ke tabel clients). */
   client: string;
 }
+
+/** Data yang dibutuhkan portal klien (diturunkan dari proyek atau demo). */
+export interface PortalInfo {
+  slug: string;
+  name: string;
+  worker: string;
+  client: string;
+  price: number;
+  files: string[];
+  filesLocked: number;
+}

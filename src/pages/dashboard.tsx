@@ -79,9 +79,7 @@ export default function Dashboard() {
           <h2 id="daftar-proyek" className="text-[26px] font-semibold tracking-[-0.02em]">
             Proyek kamu
           </h2>
-          <Link to="#" className="text-sm font-semibold">
-            Semua proyek
-          </Link>
+          <span className="text-sm text-muted">{projects.length} proyek</span>
         </div>
 
         <Card className="divide-y divide-border">

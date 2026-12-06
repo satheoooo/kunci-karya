@@ -1,14 +1,25 @@
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
-import { formatIDR } from "../lib/utils";
-import { portalDemo } from "../lib/mock";
-
-const invoiceNo = "INV/2026/12/0042";
+import { formatDateID, formatIDR, invoiceNumber } from "../lib/utils";
+import { getPortal } from "../lib/mock";
 
 /** Halaman 05 Figma — pembayaran lunas, file HD terbuka, invoice. */
 export default function Success() {
   const { token = "" } = useParams();
+  const portal = getPortal(token);
+
+  if (!portal) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Invoice tidak tersedia.</h1>
+        <p className="text-sm text-muted">Link portal tidak dikenal atau sudah dinonaktifkan.</p>
+        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
+          Kembali ke beranda
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-8">
@@ -18,7 +29,7 @@ export default function Success() {
         </span>
         <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">Pelunasan diterima</h1>
         <p className="max-w-[560px] text-[15px] text-muted">
-          Terima kasih! File HD untuk {portalDemo.name} kini terbuka dan bisa diunduh.
+          Terima kasih! File HD untuk {portal.name} kini terbuka dan bisa diunduh.
         </p>
       </div>
 
@@ -29,7 +40,7 @@ export default function Success() {
           <Badge tone="paid">Terbuka</Badge>
         </div>
         <ul className="max-h-72 divide-y divide-border overflow-y-auto pr-1 [scrollbar-width:thin]">
-          {portalDemo.files.map((f) => (
+          {portal.files.map((f) => (
             <li key={f} className="flex items-center justify-between gap-4 py-4">
               <span className="min-w-0 truncate text-sm font-medium" title={f}>
                 {f}
@@ -54,7 +65,7 @@ export default function Success() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">INVOICE</p>
-            <p className="text-lg font-semibold">{invoiceNo}</p>
+            <p className="text-lg font-semibold">{invoiceNumber(portal.slug)}</p>
           </div>
           <div className="flex flex-col items-end gap-3">
             <Badge tone="paid">Lunas</Badge>
@@ -67,13 +78,13 @@ export default function Success() {
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <p className="text-xs text-muted">Ditagihkan kepada</p>
-            <p className="font-medium">Rina — Nara Studio</p>
+            <p className="font-medium">{portal.client}</p>
             <p className="text-sm text-muted">rina@narastudio.id</p>
           </div>
           <div>
             <p className="text-xs text-muted">Diterbitkan oleh</p>
-            <p className="font-medium">{portalDemo.worker}</p>
-            <p className="text-sm text-muted">4 Desember 2026</p>
+            <p className="font-medium">{portal.worker}</p>
+            <p className="text-sm text-muted">{formatDateID()}</p>
           </div>
         </div>
 
@@ -86,8 +97,8 @@ export default function Success() {
           </thead>
           <tbody className="divide-y divide-border">
             <tr>
-              <td className="py-3">{portalDemo.name}</td>
-              <td className="py-3 text-right">{formatIDR(portalDemo.price)}</td>
+              <td className="py-3">{portal.name}</td>
+              <td className="py-3 text-right">{formatIDR(portal.price)}</td>
             </tr>
             <tr>
               <td className="py-3 text-muted">Biaya admin</td>
@@ -97,7 +108,7 @@ export default function Success() {
           <tfoot>
             <tr>
               <td className="py-3 font-semibold">Total dibayar</td>
-              <td className="py-3 text-right text-lg font-bold">{formatIDR(portalDemo.price)}</td>
+              <td className="py-3 text-right text-lg font-bold">{formatIDR(portal.price)}</td>
             </tr>
           </tfoot>
         </table>

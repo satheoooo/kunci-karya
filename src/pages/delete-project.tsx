@@ -8,7 +8,7 @@ import { formatIDR } from "../lib/utils";
 export default function DeleteProject() {
   const { id = "p1" } = useParams();
   const navigate = useNavigate();
-  const project = getProject(id) ?? getProject("p1");
+  const project = getProject(id);
 
   if (!project) {
     return (

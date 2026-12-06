@@ -2,8 +2,8 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
-import { getProject, statusLabel } from "../lib/mock";
-import { formatIDR } from "../lib/utils";
+import { getProject, statusLabel, workerName } from "../lib/mock";
+import { formatDateID, formatIDR, invoiceNumber } from "../lib/utils";
 
 const feeRate = 0.05;
 
@@ -40,7 +40,8 @@ export default function WorkerInvoice() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs text-muted">No. Invoice</p>
-              <p className="text-lg font-semibold">INV/2026/12/0042</p>
+              <p className="text-lg font-semibold">{invoiceNumber(project.id)}</p>
+              <p className="text-xs text-muted">{formatDateID()}</p>
             </div>
             <Badge tone={project.status === "lunas" ? "paid" : "locked"}>{statusLabel[project.status]}</Badge>
           </div>
@@ -52,7 +53,7 @@ export default function WorkerInvoice() {
             </div>
             <div>
               <p className="text-xs text-muted">Client</p>
-              <p className="font-medium">Rina — Nara Studio</p>
+              <p className="font-medium">{project.client}</p>
             </div>
           </div>
           <hr className="border-border" />
@@ -77,7 +78,7 @@ export default function WorkerInvoice() {
           <div>
             <p className="text-xs text-muted">Ditransfer ke</p>
             <p className="font-semibold">BCA · 0812 3456 789</p>
-            <p className="text-sm text-muted">a.n. Dimas Prakoso</p>
+            <p className="text-sm text-muted">a.n. {workerName}</p>
           </div>
           <p className="text-2xl font-bold">{formatIDR(net)}</p>
           {/* Proyek lunas = portal ditutup; Buka Proyek hanya untuk yang masih terkunci. */}

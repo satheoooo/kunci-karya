@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from "react";
-import type { Project } from "../types";
+import type { PortalInfo, Project } from "../types";
+
+/** Nama pekerja (pemilik akun) — sampai backend punya tabel akun. */
+export const workerName = "Dimas Prakoso";
 
 /** ponytail: data mock — pindah ke API Laravel Rust saat backend jalan. */
 const seed: Project[] = [
@@ -82,24 +85,26 @@ export function deleteProject(id: string) {
 
 export const statusLabel = { terkunci: "Terkunci", lunas: "Lunas" } as const;
 
-/** Metadata mock portal klien (dipakai client-portal, checkout, success). */
-export const portalDemo = {
-  name: "Foto Katalog — Koleksi Raya",
-  worker: "Nara Studio",
-  price: 3_500_000,
-  files: [
-    "Koleksi-Raya_01.jpg",
-    "Koleksi-Raya_02.jpg",
-    "Koleksi-Raya_03.jpg",
-    "Koleksi-Raya_04.jpg",
-    "Koleksi-Raya_05.jpg",
-    "Koleksi-Raya_06.jpg",
-    "Koleksi-Raya_07.jpg",
-    "Koleksi-Raya_08.jpg",
-    "Koleksi-Raya_09.jpg",
-    "Koleksi-Raya_10.jpg",
-    "Koleksi-Raya_11.jpg",
-    "Koleksi-Raya_12.jpg",
-  ],
-  filesLocked: 0,
-};
+/** Nama file digenerate dari slug — ganti dari API saat backend jalan. */
+function fileNames(slug: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => `${slug}-${String(i + 1).padStart(2, "0")}.jpg`);
+}
+
+/**
+ * Data portal klien untuk `/p/:slug`. Diturunkan dari proyek yang sama seperti
+ * dashboard — jadi link yang dibagikan pekerja menampilkan proyeknya sendiri.
+ * ponytail: nama file dari slug — ganti dari API saat backend jalan.
+ */
+export function getPortal(slug: string): PortalInfo | undefined {
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) return undefined;
+  return {
+    slug: p.slug,
+    name: p.name,
+    worker: workerName,
+    client: p.client,
+    price: p.price,
+    files: fileNames(p.slug, p.files),
+    filesLocked: 0,
+  };
+}

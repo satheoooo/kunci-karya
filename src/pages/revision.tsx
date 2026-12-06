@@ -3,13 +3,14 @@ import { useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Field } from "../components/field";
-import { portalDemo } from "../lib/mock";
+import { getPortal } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 
 /** Overlay revisi (frame Figma "overlay revisi") — klien minta revisi tanpa akun. */
 export default function RevisionOverlay() {
   const { token = "" } = useParams();
   const [open, setOpen] = useState(true);
+  const portal = getPortal(token);
 
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-6">
@@ -27,7 +28,7 @@ export default function RevisionOverlay() {
                 Ajukan revisi
               </h2>
               <p className="text-sm text-muted">
-                {portalDemo.name} · {formatIDR(portalDemo.price)}
+                {portal ? `${portal.name} · ${formatIDR(portal.price)}` : "Portal tidak ditemukan"}
               </p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Tutup" className="text-muted hover:text-ink">

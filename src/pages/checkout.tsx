@@ -1,17 +1,13 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
-import { Button } from "../components/button";
+import { Button, buttonClasses } from "../components/button";
 import { cn, formatIDR } from "../lib/utils";
-import { portalDemo } from "../lib/mock";
+import { getPortal } from "../lib/mock";
 
 type Method = "qris" | "va";
 
 const vaNumber = "8808 0812 3456 7890";
-// ponytail: QR statis dari qrserver — ganti QR dinamis berisi payload Midtrans/Xendit saat backend jalan.
-const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=${encodeURIComponent(
-  "KUNCIKARYA|INV/2026/12/0042|Rp2.500.000",
-)}`;
 
 const steps: Record<Method, string[]> = {
   qris: [
@@ -35,6 +31,25 @@ export default function Checkout() {
   const [method, setMethod] = useState<Method>("qris");
   const [copied, setCopied] = useState(false);
 
+  const portal = getPortal(token);
+  if (!portal) {
+    return (
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
+        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Pembayaran tidak tersedia.</h1>
+        <p className="text-sm text-muted">Link portal tidak dikenal atau sudah dinonaktifkan.</p>
+        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
+          Kembali ke beranda
+        </Link>
+      </div>
+    );
+  }
+
+  // ponytail: QR statis dari qrserver berisi ringkasan tagihan — ganti QR dinamis
+  // (payload Midtrans/Xendit + nominal asli) saat backend jalan.
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=${encodeURIComponent(
+    `KUNCIKARYA|${portal.slug}|${formatIDR(portal.price)}`,
+  )}`;
+
   async function copyVA() {
     try {
       await navigator.clipboard.writeText(vaNumber.replace(/\s/g, ""));
@@ -51,7 +66,7 @@ export default function Checkout() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PEMBAYARAN · AMAN</p>
         <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">Selesaikan pelunasan</h1>
         <p className="text-[15px] text-muted">
-          {portalDemo.name} · {formatIDR(portalDemo.price)}
+          {portal.name} · {formatIDR(portal.price)}
         </p>
       </div>
 
@@ -142,16 +157,16 @@ export default function Checkout() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RINGKASAN</p>
           <div className="flex justify-between text-sm">
             <span className="text-muted">Pelunasan</span>
-            <span className="font-medium">{formatIDR(portalDemo.price)}</span>
+            <span className="font-medium">{formatIDR(portal.price)}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted">Jumlah file</span>
-            <span className="font-medium">{portalDemo.files.length + portalDemo.filesLocked} file</span>
+            <span className="font-medium">{portal.files.length + portal.filesLocked} file</span>
           </div>
           <hr className="border-border" />
           <div className="flex items-baseline justify-between">
             <span className="font-semibold">Total</span>
-            <span className="text-2xl font-bold">{formatIDR(portalDemo.price)}</span>
+            <span className="text-2xl font-bold">{formatIDR(portal.price)}</span>
           </div>
           <Badge tone="locked">Menunggu pembayaran</Badge>
           <Button variant="ink" size="lg" className="w-full" onClick={() => navigate(`/p/${token}/sukses`)}>

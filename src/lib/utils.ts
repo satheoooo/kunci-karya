@@ -14,3 +14,15 @@ export function currentMonthYear(): string {
     .format(new Date())
     .toUpperCase();
 }
+
+/** Tanggal panjang Indonesia, mis. "6 Desember 2026". */
+export function formatDateID(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(date);
+}
+
+/** Nomor invoice sederhana dari id proyek + bulan berjalan: INV/2026/12/0001. */
+export function invoiceNumber(id: string): string {
+  const now = new Date();
+  const seq = (id.replace(/\D/g, "") || "1").padStart(4, "0");
+  return `INV/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${seq}`;
+}
