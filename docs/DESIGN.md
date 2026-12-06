@@ -44,7 +44,7 @@ Shadow: tidak ada (flat, bedakan pakai border + surface).
 ## 4. Komponen (sumber: `src/components/`)
 
 - **Button** — varian `lime | ink | outline`, size `sm 36 / md 46 / lg 52`, pill, default `type="button"`. Navigasi pakai `buttonClasses(v, s)` di `<Link>`.
-- **Badge** — `locked | revisi | paid | pro | neutral`; 11px uppercase semibold, pill.
+- **Badge** — `locked | paid | pro | neutral`; 11px uppercase semibold, pill.
 - **Card** (putih r16 + border) vs **Panel** (surface r20 + p-8): Card untuk konten/list; Panel untuk ringkasan samping.
 - **Field** — label 12px di atas, input h-14 r20; `emphasized` untuk nominal (2xl bold).
 - **Logo** — aset resmi `public/logo-header.svg` (glyph K + wordmark), dirender `<img>`; header 28, footer 22.

@@ -33,7 +33,7 @@ Label status uppercase 11px semibold, pill.
 
 | Prop | Tipe | Default | Keterangan |
 | --- | --- | --- | --- |
-| `tone` | `locked \| revisi \| paid \| pro \| neutral` | `neutral` | `locked`/`revisi` kuning, `paid` hijau, `pro` lime, `neutral` abu |
+| `tone` | `locked \| paid \| pro \| neutral` | `neutral` | `locked` kuning (status terkunci/revisi/menunggu), `paid` hijau, `pro` lime, `neutral` abu |
 
 ```tsx
 <Badge tone="locked">Terkunci</Badge>

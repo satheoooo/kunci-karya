@@ -105,6 +105,5 @@ export function getPortal(slug: string): PortalInfo | undefined {
     client: p.client,
     price: p.price,
     files: fileNames(p.slug, p.files),
-    filesLocked: 0,
   };
 }

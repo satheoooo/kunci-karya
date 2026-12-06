@@ -164,7 +164,7 @@ export default function Checkout() {
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted">Jumlah file</span>
-            <span className="font-medium">{portal.files.length + portal.filesLocked} file</span>
+            <span className="font-medium">{portal.files.length} file</span>
           </div>
           <hr className="border-border" />
           <div className="flex items-baseline justify-between">

@@ -44,7 +44,7 @@ export default function RevisionOverlay() {
           <Field id="catatan" label="Catatan revisi" placeholder="Tolong perjelas kontras logo pada versi gelap…" />
 
           <div className="flex flex-wrap items-center gap-3">
-            <Badge tone="revisi">Menunggu tanggapan</Badge>
+            <Badge tone="locked">Menunggu tanggapan</Badge>
             <span className="text-xs text-muted">Maks. 1 revisi gratis untuk proyek ini.</span>
           </div>
 

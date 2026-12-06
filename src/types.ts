@@ -23,5 +23,4 @@ export interface PortalInfo {
   client: string;
   price: number;
   files: string[];
-  filesLocked: number;
 }

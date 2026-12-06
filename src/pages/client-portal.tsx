@@ -123,12 +123,6 @@ export default function ClientPortal() {
                 <span className="shrink-0 text-xs text-muted">HQ</span>
               </li>
             ))}
-            {portal.filesLocked > 0 && (
-              <li className="flex items-center justify-between gap-3 text-muted">
-                <span>+ {portal.filesLocked} file lain</span>
-                <span className="text-xs">terkunci</span>
-              </li>
-            )}
           </ul>
           <hr className="border-border" />
           <Link to={`/p/${token}/bayar`} className={buttonClasses("lime", "lg") + " w-full"}>

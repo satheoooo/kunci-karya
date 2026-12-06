@@ -3,16 +3,15 @@ import { cn } from "../lib/utils";
 
 /**
  * Badge status pill. Figma: pad 7px/13px, 11px 600 uppercase.
- * - `locked` / `revisi`: kuning `#FEF3C7` + `#92400E`
+ * - `locked`: kuning `#FEF3C7` + `#92400E` (juga untuk status revisi)
  * - `paid`  : hijau `#DCFCE7` + `#166534` (lunas)
  * - `pro`   : lime `#C8F135` + ink (paket aktif)
  * - `neutral`: abu `#F7F7F5` + ink (mis. "TERKUNCI · MENUNGGU PELUNASAN")
  */
-export type BadgeTone = "locked" | "revisi" | "paid" | "pro" | "neutral";
+export type BadgeTone = "locked" | "paid" | "pro" | "neutral";
 
 const tones: Record<BadgeTone, string> = {
   locked: "bg-status-locked text-status-locked-ink",
-  revisi: "bg-status-locked text-status-locked-ink",
   paid: "bg-status-paid text-status-paid-ink",
   pro: "bg-accent-lime text-ink",
   neutral: "bg-surface text-ink",
