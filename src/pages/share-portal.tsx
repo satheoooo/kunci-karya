@@ -48,6 +48,13 @@ export default function SharePortal() {
 
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-10">
+      <Link
+        to="/"
+        className={buttonClasses("outline", "sm") + " w-fit gap-1.5 text-muted hover:text-ink"}
+      >
+        <span aria-hidden="true">←</span> Kembali ke dashboard
+      </Link>
+
       <div className="flex flex-col gap-3">
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-status-paid-ink">
           <span aria-hidden="true">✓</span> PORTAL SIAP DIBAGIKAN
