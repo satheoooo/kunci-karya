@@ -80,6 +80,9 @@ export default function SharePortal() {
               <button type="button" onClick={copy} aria-label="Salin link" className="cursor-pointer text-muted hover:text-ink">
                 <CopyIcon />
               </button>
+              <span aria-live="polite" className="sr-only">
+                {copied ? "Link tersalin" : ""}
+              </span>
             </div>
           </div>
 

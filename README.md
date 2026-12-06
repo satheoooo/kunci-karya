@@ -24,8 +24,8 @@ npm run dev        # buka http://localhost:5173
 
 Sisi pekerja dan sisi klien **terpisah total** — pekerja tidak pernah ditautkan ke portal klien dari dashboard:
 
-- **Sisi pekerja** (`AppLayout`): header nav akun (Proyek / Saldo / Pengaturan + CTA + avatar), footer standar.
-- **Sisi klien** (`ClientLayout`): header hanya logo + badge status, tanpa nav akun. Publik, tanpa login.
+- **Sisi pekerja** (`AppLayout`): header nav akun (Proyek — rute aktif; Pendapatan/Pengaturan menyusul saat halamannya ada) + CTA + avatar, footer standar.
+- **Sisi klien** (`ClientLayout`): header hanya logo + badge status, tanpa nav akun. Publik, tanpa login. Data portal diturunkan dari slug proyek (`getPortal`) — bukan objek demo terpisah.
 
 | Halaman               | Rute                  | Sisi    | Frame Figma | Status |
 | --------------------- | --------------------- | ------- | ----------- | ------ |
@@ -54,8 +54,8 @@ Sisi pekerja dan sisi klien **terpisah total** — pekerja tidak pernah ditautka
 src/
   components/        # primitif UI (logo, button, badge, card, field, footer, layout, preview)
   pages/             # satu file per halaman/rute
-  lib/utils.ts       # cn() + formatIDR()
-  lib/mock.ts        # data mock (projects, portalDemo) — ganti fetch API saat backend jalan
+  lib/utils.ts       # cn(), formatIDR(), currentMonthYear(), formatDateID(), invoiceNumber()
+  lib/mock.ts        # data mock (projects, getPortal) — ganti fetch API saat backend jalan
   types.ts           # tipe domain (Project, ProjectStatus)
   index.css          # design tokens (Tailwind v4 @theme)
 docs/

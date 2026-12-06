@@ -119,7 +119,7 @@ export default function EditProject() {
                     type="button"
                     onClick={() => setExisting((prev) => prev.filter((x) => x !== f))}
                     aria-label={`Hapus ${f}`}
-                    className="cursor-pointer text-muted hover:text-ink"
+                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-ink"
                   >
                     ×
                   </button>
@@ -138,7 +138,7 @@ export default function EditProject() {
                     type="button"
                     onClick={() => setAdded((prev) => prev.filter((_, x) => x !== i))}
                     aria-label={`Hapus ${f.name}`}
-                    className="cursor-pointer text-muted hover:text-ink"
+                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-ink"
                   >
                     ×
                   </button>

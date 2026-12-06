@@ -88,7 +88,7 @@ export default function ClientPortal() {
               type="button"
               aria-label="Geser ke kiri"
               onClick={() => scrollStrip(-1)}
-              className="absolute -left-3 top-[calc(50%-12px)] grid size-8 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
+              className="absolute -left-3 top-[calc(50%-22px)] grid size-11 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
             >
               ‹
             </button>
@@ -96,7 +96,7 @@ export default function ClientPortal() {
               type="button"
               aria-label="Geser ke kanan"
               onClick={() => scrollStrip(1)}
-              className="absolute -right-3 top-[calc(50%-12px)] grid size-8 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
+              className="absolute -right-3 top-[calc(50%-22px)] grid size-11 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
             >
               ›
             </button>

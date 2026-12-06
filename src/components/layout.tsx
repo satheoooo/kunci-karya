@@ -1,10 +1,15 @@
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Badge } from "./badge";
 import { buttonClasses } from "./button";
 import { Footer } from "./footer";
 import { Logo } from "./logo";
 
-const links = ["Proyek", "Pendapatan", "Pengaturan"];
+/**
+ * Hanya rute yang benar-benar ada. "Pendapatan" & "Pengaturan" belum punya
+ * halaman — menautkannya ke "#" hanya jadi kontrol mati, jadi ditunda sampai
+ * halamannya dibuat.
+ */
+const links = [{ label: "Proyek", to: "/" }];
 
 /**
  * Layout SISI PEKERJA. Header: logo + nav Proyek/Pendapatan/Pengaturan + CTA +
@@ -22,17 +27,18 @@ export function AppLayout() {
 
           <nav aria-label="Navigasi utama" className="hidden items-center gap-9 md:flex">
             {links.map((l) => (
-              <Link
-                key={l}
-                to="#"
-                className={
-                  l === "Proyek"
+              <NavLink
+                key={l.label}
+                to={l.to}
+                end
+                className={({ isActive }) =>
+                  isActive
                     ? "text-sm font-semibold text-ink"
                     : "text-sm font-normal text-muted transition-colors hover:text-ink"
                 }
               >
-                {l}
-              </Link>
+                {l.label}
+              </NavLink>
             ))}
           </nav>
 
@@ -66,7 +72,8 @@ export function AppLayout() {
  */
 export function ClientLayout() {
   const { pathname } = useLocation();
-  const paid = pathname.endsWith("/sukses") || pathname.endsWith("/invoice");
+  // Badge mengikuti rute: /sukses (/invoice tak dipakai di sisi klien) = lunas.
+  const paid = pathname.endsWith("/sukses");
 
   return (
     <div className="flex min-h-dvh flex-col">

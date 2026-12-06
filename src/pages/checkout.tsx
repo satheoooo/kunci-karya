@@ -96,7 +96,7 @@ export default function Checkout() {
                       value={m.key}
                       checked={method === m.key}
                       onChange={() => setMethod(m.key)}
-                      className="accent-[#111111]"
+                      className="accent-ink"
                     />
                     {m.label}
                   </span>
@@ -121,6 +121,9 @@ export default function Checkout() {
                 <p className="text-[28px] font-bold tracking-wider">{vaNumber}</p>
                 <Button variant="outline" size="sm" onClick={copyVA}>
                   {copied ? "Tersalin!" : "Salin Nomor"}
+                  <span aria-live="polite" className="sr-only">
+                    {copied ? "Nomor tersalin" : ""}
+                  </span>
                 </Button>
                 <p className="text-xs text-muted">a.n. KunciKarya · BCA Virtual Account</p>
               </>

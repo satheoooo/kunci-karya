@@ -118,6 +118,19 @@ Alur client: buka `/p/:slug` → lihat preview ber-watermark → bayar QRIS/VA �
 - Notifikasi WhatsApp saat pembayaran diterima.
 - Wallet & payout otomatis.
 
+### Status implementasi (per Desember 2026)
+
+| Area | Status | Bukti di kode |
+| --- | --- | --- |
+| Dashboard live | Selesai (mock) | `pages/dashboard.tsx`, ringkasan dari `useProjects()` |
+| Buat proyek + upload pilih file | Selesai (mock) | `pages/create-project.tsx` |
+| Portal klien dari slug | Selesai (mock) | `getPortal(slug)` di `lib/mock.ts` |
+| Checkout QRIS/VA | Simulasi | `pages/checkout.tsx`, QR statis |
+| Auto-unlock + invoice | Simulasi | `pages/success.tsx`, unduhan `href="#"` |
+| Backend, R2, webhook | Belum | Fase 3 `docs/PLAN.md` |
+
+Catatan: yang "Selesai (mock)" adalah perilaku UI lengkap dengan data in-memory; hilang saat reload. Yang "Simulasi" tidak memverifikasi pembayaran nyata.
+
 ### Sengaja tidak dikerjakan dulu
 - Watermark video.
 - Branding kustom paket Pro.

@@ -90,7 +90,7 @@ Layout klien memakai `note="Portal privat · Tanpa akun, tanpa kata sandi."`
 
 Dua route layout di `src/App.tsx`:
 
-- `AppLayout` — sisi pekerja: header logo + nav (Proyek/Saldo/Pengaturan) + CTA "+ Buat Proyek Baru" + avatar, `<Outlet />`, `Footer`.
+- `AppLayout` — sisi pekerja: header logo + nav (Proyek, `NavLink` dengan active state) + CTA "+ Buat Proyek Baru" + avatar, `<Outlet />`, `Footer`.
 - `ClientLayout` — sisi klien: header logo + badge status (kontekstual terhadap rute), `<Outlet />`, `Footer` dengan catatan portal. Badge otomatis "LUNAS · FILE HD TERBUKA" di rute `/sukses` & `/invoice`.
 
 ## PreviewImage — `components/preview-image.tsx`
@@ -114,7 +114,14 @@ dikirim ke browser.
 | --- | --- | --- |
 | `cn(...classes)` | Gabung class yang truthy | `cn("a", kondisi && "b")` |
 | `formatIDR(n)` | Format rupiah tanpa desimal | `formatIDR(2_500_000)` → `Rp2.500.000` |
+| `currentMonthYear()` | Bulan+tahun berjalan, uppercase | `DESEMBER 2026` |
+| `formatDateID(d?)` | Tanggal panjang Indonesia | `6 Desember 2026` |
+| `invoiceNumber(id)` | Nomor invoice dari id + bulan berjalan | `INV/2026/12/0004` |
 
 ## Data mock — `lib/mock.ts`
 
-`projects` (3 proyek contoh semua status), `getProject(id)`, `statusLabel`, `portalDemo` (metadata portal klien). ponytail: semua diganti fetch API Laravel Rust saat backend jalan.
+`projects` (3 proyek contoh semua status), `getProject(id)`, `statusLabel`, `workerName`, dan `getPortal(slug)`.
+
+`getPortal(slug)` menurunkan data portal klien (nama, client, harga, daftar file) dari proyek yang slug-nya cocok — **satu sumber data** dengan dashboard, jadi link yang dibagikan pekerja selalu menampilkan proyeknya sendiri, bukan data demo terpisah. Portal tak dikenal mengembalikan `undefined` dan halaman menampilkan empty state.
+
+ponytail: semua diganti fetch API Laravel Rust saat backend jalan.

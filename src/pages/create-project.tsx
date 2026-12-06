@@ -144,7 +144,7 @@ export default function CreateProject() {
                       type="button"
                       onClick={() => removeFile(i)}
                       aria-label={`Hapus ${f.name}`}
-                      className="cursor-pointer text-muted hover:text-ink"
+                      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-ink"
                     >
                       ×
                     </button>

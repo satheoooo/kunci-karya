@@ -70,10 +70,10 @@ Inti fitur: chat teks di dalam portal, terikat satu proyek. Sesi kedaluwarsa = t
 
 ## Cara lihat sisi klien (sekarang, mock)
 
-Buka langsung URL portal — tidak ada tautan dari dashboard (by design):
+Buka langsung URL portal — tidak ada tautan dari dashboard (by design). Slug = `<slugify nama>-<nomor id>`, mis. proyek "Foto Wedding Andi" → `foto-wedding-andi-4`:
 
 ```
-/p/koleksi-raya            # portal klien (preview terkunci)
+/p/koleksi-raya            # portal klien (proyek p1, preview terkunci)
 /p/koleksi-raya/bayar      # checkout QRIS/VA
 /p/koleksi-raya/sukses     # lunas + unduh + invoice
 /p/koleksi-raya/revisi     # form revisi

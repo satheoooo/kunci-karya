@@ -24,7 +24,12 @@ function useStats(projects: Project[]) {
       value: `${menunggu.length} Proyek`,
       caption: nominalMenunggu > 0 ? `Total ${formatIDR(nominalMenunggu)} menunggu dibayar` : "Tidak ada proyek menunggu.",
     },
-    { label: "Paket Aktif", value: "Pro · 0% Potongan", badge: "PRO AKTIF" },
+    {
+      label: "Paket Aktif",
+      value: "Pro · 0% Potongan",
+      badge: "PRO AKTIF",
+      caption: "Tanpa potongan platform untuk setiap proyek.",
+    },
   ] as const;
 }
 
@@ -83,7 +88,7 @@ export default function Dashboard() {
         </div>
 
         <Card className="divide-y divide-border">
-          <div className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-t-card bg-surface px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_150px_300px]">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-t-card bg-surface px-4 py-4 md:px-6 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_150px_300px]">
             <span>Nama proyek</span>
             <span className="hidden md:block">Nominal</span>
             <span className="hidden md:block">Status</span>
@@ -104,7 +109,7 @@ export default function Dashboard() {
             projects.map((p) => (
             <div
               key={p.id}
-              className="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-6 md:grid-cols-[1fr_180px_150px_300px]"
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-6 md:gap-4 md:px-6 md:grid-cols-[1fr_180px_150px_300px]"
             >
               <div className="min-w-0">
                 <p className="truncate text-[17px] font-semibold">{p.name}</p>
@@ -148,6 +153,9 @@ function RowAction({ project, copied, onCopy }: { project: Project; copied: bool
   return (
     <button type="button" onClick={onCopy} className={buttonClasses("outline", "sm") + " shrink-0 whitespace-nowrap"}>
       <LinkIcon /> {copied ? "Tersalin!" : "Salin Link Portal"}
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Link tersalin" : ""}
+      </span>
     </button>
   );
 }

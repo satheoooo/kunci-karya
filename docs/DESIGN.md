@@ -47,7 +47,7 @@ Shadow: tidak ada (flat, bedakan pakai border + surface).
 - **Badge** — `locked | revisi | paid | pro | neutral`; 11px uppercase semibold, pill.
 - **Card** (putih r16 + border) vs **Panel** (surface r20 + p-8): Card untuk konten/list; Panel untuk ringkasan samping.
 - **Field** — label 12px di atas, input h-14 r20; `emphasized` untuk nominal (2xl bold).
-- **Logo** — glyph K vector Figma + wordmark 700 `tracking-[-0.02em]`; header 24, footer 22.
+- **Logo** — aset resmi `public/logo-header.svg` (glyph K + wordmark), dirender `<img>`; header 28, footer 22.
 - **Footer** — band surface: logo+tagline, 3 tautan, hr, hak cipta + `note` kontekstual.
 - **PreviewImage** — foto picsum ber-watermark logo (canvas composite), klik kanan diblokir; ganti dengan signed URL ber-watermark dari server saat backend jalan.
 
@@ -76,4 +76,13 @@ SVG inline stroke 1.5, `size-5`, `currentColor`, `aria-hidden`. Tidak ada librar
 - Upload: label-for-input + `sr-only` input; daftar file muncul hanya setelah upload; tombol hapus punya `aria-label` per file.
 - Toggle: `role="switch"` + `aria-checked` + `aria-label`.
 - Disabled CTA saat tidak valid (mis. 0 file) — bukan alert.
-- Tanpa animasi selain transisi warna (`transition-colors`) dan hover ringan.
+- Motion: token `--ease-out` (`cubic-bezier(0.23,1,0.32,1)`) & `--ease-in-out`; jangan pakai easing bawaan CSS (terlalu lemah). Semua transisi UI 150–250ms lewat `.transition-apple` atau `[transition:transform_160ms_var(--ease-out)]`.
+- Tombol: umpan balik tekan `active:scale-[0.97]` + durasi 160ms, bukan `scale(0)`.
+- `prefers-reduced-motion: reduce` menurunkan durasi ke 0.01ms (bukan mematikan transisi properti diskret).
+- Hover hanya pada perangkat hover (`@media (hover:hover)` bila menambah efek baru).
+
+## 9. Aset & font
+
+- Font Inter dimuat dari Google Fonts (`index.html`, `display=swap`); `--font-inter` di `@theme` dengan fallback `system-ui`.
+- Avatar pekerja: `public/avatar-reza.jpg`, `<img>` 48px `object-cover object-[90%_50%]`.
+- Favicon: `public/logo-icon.svg`.

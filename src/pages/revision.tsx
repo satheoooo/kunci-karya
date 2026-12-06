@@ -31,7 +31,12 @@ export default function RevisionOverlay() {
                 {portal ? `${portal.name} · ${formatIDR(portal.price)}` : "Portal tidak ditemukan"}
               </p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Tutup" className="text-muted hover:text-ink">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Tutup panel revisi"
+              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-xl text-muted hover:text-ink"
+            >
               ×
             </button>
           </div>
