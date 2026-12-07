@@ -4,7 +4,8 @@ import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
 import { statusLabel, useProjects } from "../lib/mock";
-import { currentMonthYear, formatIDR } from "../lib/utils";
+import { feePercent, planLabel } from "../lib/account";
+import { currentMonthYear, formatIDR, greetingID } from "../lib/utils";
 import type { Project, ProjectStatus } from "../types";
 
 const badgeTone: Record<ProjectStatus, "locked" | "paid"> = {
@@ -26,9 +27,9 @@ function useStats(projects: Project[]) {
     },
     {
       label: "Paket Aktif",
-      value: "Pro · 0% Potongan",
-      badge: "PRO AKTIF",
-      caption: "Tanpa potongan platform untuk setiap proyek.",
+      value: `${planLabel} · ${feePercent}% Potongan`,
+      badge: `${planLabel.toUpperCase()} AKTIF`,
+      caption: feePercent === 0 ? "Tanpa potongan platform untuk setiap proyek." : `Potongan ${feePercent}% per proyek lunas.`,
     },
   ] as const;
 }
@@ -57,7 +58,7 @@ export default function Dashboard() {
         <div className="flex flex-col gap-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RUANG KERJA KREATIF</p>
           <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Fokus berkarya Bayaran terjaga.</h1>
-          <p className="text-[15px] text-muted">Selamat pagi, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
+          <p className="text-[15px] text-muted">{greetingID()}, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
         </div>
         <p className="hidden shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:block">
           {currentMonthYear()}

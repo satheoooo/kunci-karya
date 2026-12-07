@@ -4,7 +4,7 @@ import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
 import { getProject } from "../lib/mock";
-import { formatIDR } from "../lib/utils";
+import { formatIDR, portalUrl } from "../lib/utils";
 
 const steps = [
   { n: "01", title: "Client melihat preview", body: "Karya tampil dengan watermark." },
@@ -29,7 +29,7 @@ export default function SharePortal() {
     );
   }
   const { name, client, price, slug, files } = project;
-  const url = `kuncikarya.id/p/${slug}`;
+  const url = portalUrl(slug);
   // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
   const fileNames = Array.from({ length: files }, (_, i) => `${slug}-${String(i + 1).padStart(2, "0")}.jpg`);
   const stepsData = steps.map((s) =>
@@ -38,7 +38,7 @@ export default function SharePortal() {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`https://${url}`);
+      await navigator.clipboard.writeText(url);
     } catch {
       // Clipboard ditolak — abaikan.
     }
@@ -91,7 +91,7 @@ export default function SharePortal() {
               {copied ? "Tersalin!" : "Salin Link Portal"}
             </Button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Lihat karya: https://${url}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`Lihat karya: ${url}`)}`}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("lime", "md")}

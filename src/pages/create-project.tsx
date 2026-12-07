@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../components/button";
 import { Field } from "../components/field";
 import { Panel } from "../components/card";
-import { addProject } from "../lib/mock";
+import { addProject, savePreviews } from "../lib/mock";
+import { feePercent } from "../lib/account";
+import { filesToPreviews } from "../lib/preview";
 
 /** Langkah pekerja: 01 unggah & atur → 02 bagikan portal. */
 function Steps({ active }: { active: 1 | 2 }) {
@@ -56,13 +58,13 @@ export default function CreateProject() {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) {
       if (!files.length) inputRef.current?.focus();
       return;
     }
-    // ponytail: belum upload ke R2 — file hanya nama; kirim ke API saat backend jalan.
+    // ponytail: belum upload ke R2 — file hanya nama + thumbnail preview; kirim ke API saat backend jalan.
     const p = addProject({
       name: nama.trim(),
       client: client.trim(),
@@ -71,6 +73,7 @@ export default function CreateProject() {
       status: "terkunci",
       category: "Lainnya",
     });
+    savePreviews(p.slug, await filesToPreviews(files));
     navigate(`/proyek/${p.id}/bagikan`);
   }
 
@@ -213,7 +216,9 @@ export default function CreateProject() {
           <Button variant="ink" size="lg" className="w-full" type="submit" disabled={!canSubmit}>
             Kunci File & Buat Link Portal
           </Button>
-          <p className="text-center text-[11px] text-muted">Tanpa potongan platform untuk paket Pro.</p>
+          <p className="text-center text-[11px] text-muted">
+            {feePercent === 0 ? "Tanpa potongan platform untuk paket Pro." : `Potongan platform ${feePercent}% saat pelunasan.`}
+          </p>
         </Panel>
       </form>
     </div>

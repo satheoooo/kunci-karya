@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
 interface PreviewImageProps {
+  /** Gambar asli (thumbnail file pekerja). Tanpa ini: gambar picsum dari seed. */
+  src?: string;
   /** Seed gambar random (picsum) — satu seed = satu gambar tetap. */
   seed?: string;
   className?: string;
@@ -16,12 +18,13 @@ const LOGO = "/logo-header.svg";
  * pindahkan komposit ke server (signed URL ber-watermark) supaya file asli
  * tidak pernah dikirim ke browser.
  */
-export function PreviewImage({ seed = "karya", className = "" }: PreviewImageProps) {
+export function PreviewImage({ src, seed = "karya", className = "" }: PreviewImageProps) {
   const [state, setState] = useState<{ src: string; wm: boolean }>({ src: "", wm: false });
 
   useEffect(() => {
     let alive = true;
-    const src = `https://picsum.photos/seed/${encodeURIComponent(seed)}/900/600`;
+    const fallback = `https://picsum.photos/seed/${encodeURIComponent(seed)}/900/600`;
+    const source = src || fallback;
     const base = new Image();
     base.crossOrigin = "anonymous";
     const logo = new Image();
@@ -50,7 +53,7 @@ export function PreviewImage({ seed = "karya", className = "" }: PreviewImagePro
         ctx.restore();
         setState({ src: c.toDataURL("image/jpeg", 0.72), wm: true });
       } catch {
-        setState({ src, wm: false }); // canvas gagal (CORS) → polos + overlay CSS
+        setState({ src: source, wm: false }); // canvas gagal (CORS) → polos + overlay CSS
       }
     };
 
@@ -63,14 +66,14 @@ export function PreviewImage({ seed = "karya", className = "" }: PreviewImagePro
       compose();
     };
     base.onerror = () => {
-      if (alive) setState({ src, wm: false });
+      if (alive) setState({ src: source, wm: false });
     };
-    base.src = src;
+    base.src = source;
     logo.src = LOGO;
     return () => {
       alive = false;
     };
-  }, [seed]);
+  }, [seed, src]);
 
   return (
     <div

@@ -1,15 +1,16 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { Badge } from "./badge";
 import { buttonClasses } from "./button";
 import { Footer } from "./footer";
+import { getPortal } from "../lib/mock";
 import { Logo } from "./logo";
 
-/**
- * Hanya rute yang benar-benar ada. "Pendapatan" & "Pengaturan" belum punya
- * halaman — menautkannya ke "#" hanya jadi kontrol mati, jadi ditunda sampai
- * halamannya dibuat.
- */
-const links = [{ label: "Proyek", to: "/" }];
+/** Hanya rute yang benar-benar ada. */
+const links = [
+  { label: "Proyek", to: "/" },
+  { label: "Pendapatan", to: "/pendapatan" },
+  { label: "Pengaturan", to: "/pengaturan" },
+] as const;
 
 /**
  * Layout SISI PEKERJA. Header: logo + nav Proyek/Pendapatan/Pengaturan + CTA +
@@ -72,8 +73,9 @@ export function AppLayout() {
  */
 export function ClientLayout() {
   const { pathname } = useLocation();
-  // Badge mengikuti rute: /sukses (/invoice tak dipakai di sisi klien) = lunas.
-  const paid = pathname.endsWith("/sukses");
+  const { token = "" } = useParams();
+  // Badge mengikuti status portal: lunas = file HD terbuka (halaman /sukses selalu lunas).
+  const paid = pathname.endsWith("/sukses") || getPortal(token)?.paid === true;
 
   return (
     <div className="flex min-h-dvh flex-col">

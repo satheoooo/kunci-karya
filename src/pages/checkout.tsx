@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { cn, formatIDR } from "../lib/utils";
-import { getPortal } from "../lib/mock";
+import { getPortal, markPaid } from "../lib/mock";
 
 type Method = "qris" | "va";
 
@@ -172,7 +172,16 @@ export default function Checkout() {
             <span className="text-2xl font-bold">{formatIDR(portal.price)}</span>
           </div>
           <Badge tone="locked">Menunggu pembayaran</Badge>
-          <Button variant="ink" size="lg" className="w-full" onClick={() => navigate(`/p/${token}/sukses`)}>
+          <Button
+            variant="ink"
+            size="lg"
+            className="w-full"
+            onClick={() => {
+              // ponytail: simulasi webhook gateway — versi asli menunggu callback pembayaran.
+              markPaid(token);
+              navigate(`/p/${token}/sukses`);
+            }}
+          >
             Saya Sudah Bayar
           </Button>
           {/* ponytail: tombol simulasi — versi asli membuka status dari webhook gateway. */}

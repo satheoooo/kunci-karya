@@ -23,4 +23,6 @@ export interface PortalInfo {
   client: string;
   price: number;
   files: string[];
+  /** Sudah dilunasi client? Portal terkunci sampai ini true. */
+  paid: boolean;
 }

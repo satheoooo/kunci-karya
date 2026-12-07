@@ -26,3 +26,17 @@ export function invoiceNumber(id: string): string {
   const seq = (id.replace(/\D/g, "") || "1").padStart(4, "0");
   return `INV/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${seq}`;
 }
+
+/** Sapaan sesuai jam lokal, mis. "Selamat pagi". */
+export function greetingID(date: Date = new Date()): string {
+  const h = date.getHours();
+  if (h < 11) return "Selamat pagi";
+  if (h < 15) return "Selamat siang";
+  if (h < 19) return "Selamat sore";
+  return "Selamat malam";
+}
+
+/** URL portal klien mengikuti origin tempat app berjalan (lokal maupun produksi). */
+export function portalUrl(slug: string): string {
+  return `${window.location.origin}/p/${slug}`;
+}

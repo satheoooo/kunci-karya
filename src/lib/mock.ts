@@ -3,6 +3,7 @@ import type { PortalInfo, Project } from "../types";
 
 /** Nama pekerja (pemilik akun) — sampai backend punya tabel akun. */
 export const workerName = "Dimas Prakoso";
+export const workerAvatar = "/avatar-reza.jpg";
 
 /** ponytail: data mock — pindah ke API Laravel Rust saat backend jalan. */
 const seed: Project[] = [
@@ -12,14 +13,32 @@ const seed: Project[] = [
 ];
 
 /**
- * Store proyek reaktif (in-memory) + useSyncExternalStore hook.
- * ponytail: state di memori — pindah ke API Laravel Rust + React Query saat backend jalan.
- * API tetap sama bentuknya, jadi halaman tak perlu diubah.
+ * Store proyek reaktif + useSyncExternalStore hook.
+ * ponytail: persist ke localStorage (state in-memory reset saat full page load,
+ * mis. saat client membuka link portal di tab baru) — pindah ke API Laravel Rust
+ * + React Query saat backend jalan. API tetap sama bentuknya, jadi halaman tak perlu diubah.
  */
-let projects: Project[] = [...seed];
+const STORAGE_KEY = "kk_projects_v1";
+
+function load(): Project[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as Project[];
+  } catch {
+    // Data korup — mulai dari seed.
+  }
+  return [...seed];
+}
+
+let projects: Project[] = load();
 const listeners = new Set<() => void>();
 
 function emit() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  } catch {
+    // private mode / kuota penuh — tetap jalan in-memory.
+  }
   listeners.forEach((l) => l());
 }
 
@@ -34,6 +53,33 @@ export function getProjectsSnapshot(): Project[] {
 
 export function useProjects(): Project[] {
   return useSyncExternalStore(subscribeProjects, getProjectsSnapshot);
+}
+
+/** Thumbnail preview per slug portal (gambar yang diunggah pekerja). */
+const PREVIEW_KEY = "kk_previews_v1";
+
+function loadPreviews(): Record<string, string[]> {
+  try {
+    return JSON.parse(localStorage.getItem(PREVIEW_KEY) ?? "{}") as Record<string, string[]>;
+  } catch {
+    return {};
+  }
+}
+
+let previews: Record<string, string[]> = loadPreviews();
+
+export function getPreviews(slug: string): string[] {
+  return previews[slug] ?? [];
+}
+
+export function savePreviews(slug: string, thumbs: string[]) {
+  if (!thumbs.length) return;
+  previews = { ...previews, [slug]: thumbs };
+  try {
+    localStorage.setItem(PREVIEW_KEY, JSON.stringify(previews));
+  } catch {
+    // Kuota penuh — preview dilewati, portal tetap jalan.
+  }
 }
 
 export function getProject(id: string): Project | undefined {
@@ -83,6 +129,12 @@ export function deleteProject(id: string) {
   emit();
 }
 
+/** Tandai proyek lunas (simulasi webhook gateway di prototype). */
+export function markPaid(slug: string) {
+  projects = projects.map((p) => (p.slug === slug ? { ...p, status: "lunas" } : p));
+  emit();
+}
+
 export const statusLabel = { terkunci: "Terkunci", lunas: "Lunas" } as const;
 
 /** Nama file digenerate dari slug — ganti dari API saat backend jalan. */
@@ -105,5 +157,6 @@ export function getPortal(slug: string): PortalInfo | undefined {
     client: p.client,
     price: p.price,
     files: fileNames(p.slug, p.files),
+    paid: p.status === "lunas",
   };
 }

@@ -49,7 +49,7 @@ export default function Success() {
               <a
                 href="#"
                 onClick={(e) => e.preventDefault()}
-                aria-disabled="true"
+                aria-disabled={!portal.paid}
                 className={buttonClasses("outline", "sm")}
               >
                 Unduh
@@ -79,7 +79,6 @@ export default function Success() {
           <div>
             <p className="text-xs text-muted">Ditagihkan kepada</p>
             <p className="font-medium">{portal.client}</p>
-            <p className="text-sm text-muted">rina@narastudio.id</p>
           </div>
           <div>
             <p className="text-xs text-muted">Diterbitkan oleh</p>

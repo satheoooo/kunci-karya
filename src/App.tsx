@@ -6,7 +6,9 @@ import CreateProject from "./pages/create-project";
 import Dashboard from "./pages/dashboard";
 import DeleteProject from "./pages/delete-project";
 import EditProject from "./pages/edit-project";
+import Income from "./pages/income";
 import Revision from "./pages/revision";
+import Settings from "./pages/settings";
 import SharePortal from "./pages/share-portal";
 import Success from "./pages/success";
 import WorkerInvoice from "./pages/worker-invoice";
@@ -22,6 +24,8 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
+        <Route path="pendapatan" element={<Income />} />
+        <Route path="pengaturan" element={<Settings />} />
         <Route path="proyek/baru" element={<CreateProject />} />
         <Route path="proyek/:id/bagikan" element={<SharePortal />} />
         <Route path="proyek/:id/edit" element={<EditProject />} />

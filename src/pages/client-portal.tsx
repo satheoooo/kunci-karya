@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
-import { getPortal } from "../lib/mock";
+import { getPortal, getPreviews } from "../lib/mock";
 import { formatIDR } from "../lib/utils";
 
 export default function ClientPortal() {
@@ -26,6 +26,11 @@ export default function ClientPortal() {
   }
 
   const { files } = portal;
+  // Thumbnail dari file yang diunggah pekerja; file non-gambar jatuh ke picsum.
+  const thumbs = getPreviews(portal.slug);
+  const preview = (i: number) => thumbs[i] ?? undefined;
+  // Index diklem: daftar file bisa menyusut (mis. setelah edit proyek).
+  const current = files[Math.min(active, Math.max(files.length - 1, 0))] ?? "—";
 
   return (
     <div className="flex flex-col gap-8">
@@ -43,16 +48,16 @@ export default function ClientPortal() {
         {/* Preview + thumbnail */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-            <PreviewImage seed={`karya-${active}`} className="aspect-[3/2] w-full" />
+            <PreviewImage src={preview(active)} seed={`karya-${active}`} className="aspect-[3/2] w-full" />
             <span className="absolute left-4 top-4">
               <Badge tone="locked">File HD Terkunci</Badge>
             </span>
             {/* Nama file aktif — biar client tahu harus nyebut apa saat revisi */}
             <p
-              title={files[active]}
+              title={current}
               className="absolute right-4 top-4 max-w-[45%] truncate rounded-pill bg-canvas/90 px-3 py-1.5 text-[11px] font-semibold"
             >
-              {files[active]}
+              {current}
             </p>
             <p className="absolute bottom-4 right-4 rounded-pill bg-canvas/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em]">
               PREVIEW · BUKAN FILE ASLI
@@ -76,7 +81,7 @@ export default function ClientPortal() {
                       (active === i ? "border-ink" : "border-border opacity-70 group-hover:opacity-100")
                     }
                   >
-                    <PreviewImage seed={`karya-${i}`} className="aspect-[4/3] w-full" />
+                    <PreviewImage src={preview(i)} seed={`karya-${i}`} className="aspect-[4/3] w-full" />
                   </div>
                   <span className="mt-1.5 block truncate text-xs text-muted" title={f}>
                     {f}
@@ -107,11 +112,13 @@ export default function ClientPortal() {
         <aside className="flex flex-col gap-5 self-start rounded-lg bg-surface p-8">
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PELUNASAN</p>
-            <Badge tone="locked">Terkunci</Badge>
+            <Badge tone={portal.paid ? "paid" : "locked"}>{portal.paid ? "Lunas" : "Terkunci"}</Badge>
           </div>
           <div>
             <p className="text-[32px] font-bold tracking-[-0.02em]">{formatIDR(portal.price)}</p>
-            <p className="text-sm text-muted">Belum dibayar · tidak ada potongan tersembunyi</p>
+            <p className="text-sm text-muted">
+              {portal.paid ? "Sudah dibayar · file HD terbuka" : "Belum dibayar · tidak ada potongan tersembunyi"}
+            </p>
           </div>
           <hr className="border-border" />
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1 text-sm [scrollbar-width:thin]">
@@ -125,9 +132,15 @@ export default function ClientPortal() {
             ))}
           </ul>
           <hr className="border-border" />
-          <Link to={`/p/${token}/bayar`} className={buttonClasses("lime", "lg") + " w-full"}>
-            Bayar & Buka File HD
-          </Link>
+          {portal.paid ? (
+            <Link to={`/p/${token}/sukses`} className={buttonClasses("lime", "lg") + " w-full"}>
+              Lihat Invoice & File HD
+            </Link>
+          ) : (
+            <Link to={`/p/${token}/bayar`} className={buttonClasses("lime", "lg") + " w-full"}>
+              Bayar & Buka File HD
+            </Link>
+          )}
           <p className="text-center text-[11px] text-muted">QRIS · Virtual Account · otomatis terbuka setelah lunas</p>
         </aside>
       </div>

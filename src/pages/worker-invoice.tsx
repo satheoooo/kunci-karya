@@ -3,9 +3,8 @@ import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
 import { getProject, statusLabel, workerName } from "../lib/mock";
+import { feePercent, netPayout, platformFee } from "../lib/account";
 import { formatDateID, formatIDR, invoiceNumber } from "../lib/utils";
-
-const feeRate = 0.05;
 
 /** Halaman 07 Figma — invoice sisi PEKERJA: rincian pendapatan, potongan, payout. */
 export default function WorkerInvoice() {
@@ -24,8 +23,8 @@ export default function WorkerInvoice() {
     );
   }
 
-  const fee = Math.round(project.price * feeRate);
-  const net = project.price - fee;
+  const fee = platformFee(project.price);
+  const net = netPayout(project.price);
 
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-8">
@@ -63,7 +62,7 @@ export default function WorkerInvoice() {
               <dd>{formatIDR(project.price)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted">Potongan platform (5%)</dt>
+              <dt className="text-muted">Potongan platform ({feePercent}%)</dt>
               <dd>{formatIDR(fee)}</dd>
             </div>
             <div className="flex justify-between border-t border-border pt-3 text-base">
