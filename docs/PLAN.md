@@ -23,30 +23,44 @@ Client Portal & Payment Lock. File HD terkunci sampai klien melunasi via QRIS/VA
 - [x] Bagikan portal 03: salin link + bagikan WhatsApp + ringkasan + 3 langkah.
 - [x] Edit proyek 04: ubah detail + kelola file (hapus file lama, tambah file baru).
 - [x] Hapus proyek 05: konfirmasi dengan ringkasan + peringatan.
-- [x] Invoice pekerja 07: rincian nilai, potongan platform 5%, payout.
+- [x] Invoice pekerja 07: rincian nilai, potongan platform, payout.
 
 ## Fase 2 — Halaman klien ✅ (data mock)
 
-- [x] Portal `/p/:token`: preview SVG ber-watermark + thumbnail + ringkasan + CTA bayar.
+- [x] Portal `/p/:token`: preview ber-watermark + thumbnail + ringkasan + CTA bayar.
 - [x] Checkout `/p/:token/bayar`: pilih QRIS/VA, detail metode, ringkasan.
 - [x] Sukses `/p/:token/sukses`: file terbuka (daftar unduh) + invoice klien.
 - [x] Overlay revisi `/p/:token/revisi`: form catatan revisi tanpa login.
 
-## Fase 3 — Backend Laravel Rust (berikutnya)
+## Fase 2.5 — Prototype alur menyambung ✅ (masih mock)
 
-- [ ] Auth pekerja (email + password, session cookie).
-- [ ] CRUD proyek + upload ke Cloudflare R2 (presigned URL, file private).
+- [x] Fee platform satu sumber `src/lib/account.ts`: Free 5%, Pro 0% (`platformFee`/`netPayout`/`feePercent`). Ganti `plan` untuk ubah tier; dipakai di dashboard/income/invoice pekerja/buat proyek.
+- [x] Persist proyek + thumbnail ke localStorage (`kk_projects_v1`/`kk_previews_v1`) — link portal `/p/:slug` bisa dibuka tab baru tanpa reset.
+- [x] Preview portal pakai gambar asli yang diunggah pekerja (`src/lib/preview.ts`: canvas 480×320 ber-watermark, maks 6 file; fallback picsum untuk non-gambar).
+- [x] Checkout "Saya Sudah Bayar" menandai proyek lunas (`markPaid`) — dashboard/income ikut berubah.
+- [x] Badge & CTA portal ikut status lunas; index file aktif diklem aman saat daftar menyusut.
+- [x] Fix: URL portal ikut `window.location.origin` (bukan domain hardcode), sapaan per jam lokal, typo class settings.
+
+## Fase 3 — Backend Laravel Rust (belum selesai)
+
+Scaffold + Neon + handler ada, `cargo check` bersih, tapi **belum terbukti jalan sampai deploy** (dan belum di-push).
+
+- [x] Auth pekerja (email + password, session cookie) — handler `auth.rs` (register/login/logout/me), extractor `Authenticated<User>`.
+- [x] CRUD proyek — handler `projects.rs` (index/show/store/update/destroy, owner-scoped).
+- [x] Upload file endpoint — handler `project_files.rs` (index/store/destroy + presigned).
+- [x] Invoice endpoint + webhook pembayaran — handler `invoices.rs` (`/webhook/payment`, `terkunci → lunas`).
+- [x] Konek DB PostgreSQL (Neon, ap-southeast-1), 6 migrasi jalan.
+- [ ] Upload ke Cloudflare R2 beneran (presigned URL masih mock; butuh `aws-sdk-s3` + kredensial, endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
 - [ ] Generate preview ber-watermark server-side (thumbnail 640px, watermark brand).
-- [ ] Integrasi Midtrans/Xendit: QRIS + VA, webhook pembayaran dengan idempotency key.
-- [ ] Status proyek: `terkunci → lunas`, dipicu webhook (bukan klik user).
+- [ ] Integrasi Midtrans/Xendit nyata (QRIS + VA), webhook dengan idempotency key.
 - [ ] Signed URL unduhan HD berlaku 24 jam.
-- [ ] Invoice: nomor urut, PDF, kirim email ke kedua pihak.
+- [ ] Invoice: nomor urut permanen, PDF, kirim email ke kedua pihak.
 
 ## Fase 4 — Produksi
 
 - [ ] Deploy frontend Vercel; backend Railway/Render; DB PostgreSQL.
 - [ ] Domain + HTTPS + rate limit portal publik.
-- [ ] Paket Pro: 0% potongan; free tier 5%.
+- [x] Paket Pro: 0% potongan; free tier 5% — sudah ditanam di `src/lib/account.ts` (sisi backend menyusul saat auth/plan jalan).
 
 ## Roadmap v1.2 — Chat pekerja ↔ klien
 
