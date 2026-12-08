@@ -24,7 +24,7 @@ const LOGO = "/logo-header.svg";
  */
 export function PreviewImage({ src, seed = "karya", className = "", onZoom }: PreviewImageProps) {
   const { watermarkEnabled, watermarkOpacity } = useSettings();
-  const [state, setState] = useState<{ src: string; wm: boolean }>({ src: "", wm: false });
+  const [state, setState] = useState<{ src: string; wm: boolean; w?: number; h?: number }>({ src: "", wm: false });
 
   useEffect(() => {
     let alive = true;
@@ -38,27 +38,34 @@ export function PreviewImage({ src, seed = "karya", className = "", onZoom }: Pr
     const compose = () => {
       if (!alive || ready < 2) return;
       try {
+        // Kanvas mengikuti ukuran asli gambar — tidak dipaksa ke rasio kotak.
+        const w = base.naturalWidth || 900;
+        const h = base.naturalHeight || 600;
         const c = document.createElement("canvas");
-        c.width = 900;
-        c.height = 600;
+        c.width = w;
+        c.height = h;
         const ctx = c.getContext("2d");
         if (!ctx) throw new Error("no 2d");
-        ctx.drawImage(base, 0, 0, 900, 600);
+        ctx.drawImage(base, 0, 0, w, h);
         if (watermarkEnabled) {
-          const lw = 160;
+          // Skala watermark relatif ukuran gambar, bukan angka mati.
+          const lw = w * 0.18;
           const lh = lw * (34 / 149); // rasio aset logo 149×34
+          const stepX = lw * 1.45;
+          const stepY = lh * 3;
           ctx.save();
           ctx.globalAlpha = Math.min(Math.max(watermarkOpacity, 0), 100) / 100;
-          ctx.translate(450, 300);
+          ctx.translate(w / 2, h / 2);
           ctx.rotate(-Math.PI / 5);
-          for (let x = -1200; x <= 1200; x += 230) {
-            for (let y = -1200; y <= 1200; y += 105) {
+          const reach = Math.hypot(w, h);
+          for (let x = -reach; x <= reach; x += stepX) {
+            for (let y = -reach; y <= reach; y += stepY) {
               ctx.drawImage(logo, x - lw / 2, y - lh / 2, lw, lh);
             }
           }
           ctx.restore();
         }
-        setState({ src: c.toDataURL("image/jpeg", 0.72), wm: true });
+        setState({ src: c.toDataURL("image/jpeg", 0.72), wm: true, w, h });
       } catch {
         setState({ src: source, wm: false }); // canvas gagal (CORS) → polos + overlay CSS
       }
@@ -90,11 +97,12 @@ export function PreviewImage({ src, seed = "karya", className = "", onZoom }: Pr
       style={onZoom ? { cursor: "zoom-in" } : undefined}
     >
       {state.src && (
+        // object-contain: gambar utuh sesuai rasio asli, sisa ruang kotak dibiarkan kosong.
         <img
           src={state.src}
           alt="Preview karya"
           draggable={false}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
       )}
       {!state.wm && state.src && watermarkEnabled && (
