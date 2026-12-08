@@ -35,6 +35,19 @@ export default function SharePortal() {
   const stepsData = steps.map((s) =>
     s.n === "02" ? { ...s, body: `Bayar ${formatIDR(price)} via QRIS / VA.` } : s,
   );
+  // Satu sumber teks: dipakai tombol WhatsApp dan panel "Pesan untuk client".
+  const message = [
+    `Halo ${client},`,
+    "",
+    `Karya untuk proyek "${name}" sudah selesai dan siap ditinjau.`,
+    "",
+    `Silakan buka portal berikut untuk melihat preview dan menyelesaikan pelunasan sebesar ${formatIDR(price)}:`,
+    url,
+    "",
+    "File resolusi tinggi akan otomatis tersedia untuk diunduh setelah pembayaran dikonfirmasi.",
+    "",
+    "Terima kasih.",
+  ].join("\n");
 
   async function copy() {
     try {
@@ -91,7 +104,7 @@ export default function SharePortal() {
               {copied ? "Tersalin!" : "Salin Link Portal"}
             </Button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Lihat karya: ${url}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(message)}`}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("lime", "md")}
@@ -104,11 +117,7 @@ export default function SharePortal() {
 
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium">Pesan untuk client</p>
-            <p className="break-words text-sm leading-relaxed text-muted">
-              Halo {client.split(" ")[0]}, karya untuk {name} sudah siap! Silakan lihat preview dan
-              selesaikan pelunasan {formatIDR(price)} melalui link portal ini. File HD otomatis terbuka
-              setelah pembayaran.
-            </p>
+            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-muted">{message}</p>
           </div>
         </Card>
 
