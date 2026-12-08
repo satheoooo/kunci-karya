@@ -1,19 +1,25 @@
 import { useState } from "react";
 import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
-import { workerName, workerAvatar } from "../lib/mock";
+import { saveSettings, useSettings } from "../lib/settings";
 
 /** Halaman 09 Figma — Pengaturan pekerja: profil, rekening payout, pengaturan watermark. */
 export default function Settings() {
+  const saved = useSettings();
   const [activeTab, setActiveTab] = useState<"profil" | "rekening" | "watermark">("profil");
-  const [name, setName] = useState(workerName);
-  const [avatarUrl, setAvatarUrl] = useState(workerAvatar);
-  const [bankName, setBankName] = useState("BCA");
-  const [accountNumber, setAccountNumber] = useState("0812 3456 789");
-  const [accountName, setAccountName] = useState(workerName);
-  const [watermarkEnabled, setWatermarkEnabled] = useState(true);
-  const [watermarkOpacity, setWatermarkOpacity] = useState(30);
-  const [saved, setSaved] = useState<"profil" | "rekening" | "watermark" | null>(null);
+  const [name, setName] = useState(saved.name);
+  const [avatarUrl, setAvatarUrl] = useState(saved.avatar);
+  const [bankName, setBankName] = useState(saved.bankName);
+  const [accountNumber, setAccountNumber] = useState(saved.accountNumber);
+  const [accountName, setAccountName] = useState(saved.accountName);
+  const [watermarkEnabled, setWatermarkEnabled] = useState(saved.watermarkEnabled);
+  const [watermarkOpacity, setWatermarkOpacity] = useState(saved.watermarkOpacity);
+  const [savedTab, setSavedTab] = useState<"profil" | "rekening" | "watermark" | null>(null);
+
+  const flash = (tab: "profil" | "rekening" | "watermark") => {
+    setSavedTab(tab);
+    setTimeout(() => setSavedTab(null), 2000);
+  };
 
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-10">
@@ -39,7 +45,7 @@ export default function Settings() {
             id={`tab-${tab.id}`}
             onClick={() => {
               setActiveTab(tab.id as typeof activeTab);
-              setSaved(null);
+              setSavedTab(null);
             }}
             className={`flex-1 py-2.5 px-4 text-sm font-medium rounded-md transition-colors ${
               activeTab === tab.id
@@ -83,10 +89,17 @@ export default function Settings() {
                   className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file) {
-                      const url = URL.createObjectURL(file);
+                    if (!file) return;
+                    // ponytail: baca jadi dataURL dan simpan ke localStorage (mock);
+                    // ganti ke upload R2 + URL backend saat tersambung.
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      const url = String(reader.result);
                       setAvatarUrl(url);
-                    }
+                      saveSettings({ avatar: url });
+                      flash("profil");
+                    };
+                    reader.readAsDataURL(file);
                   }}
                 />
                 <span className="size-5 text-ink" aria-hidden="true">
@@ -108,7 +121,7 @@ export default function Settings() {
                   placeholder="Nama Anda"
                 />
               </div>
-              {saved === "profil" && (
+              {savedTab === "profil" && (
                 <p className="text-sm text-status-paid-ink" role="status" aria-live="polite">
                   Disimpan
                 </p>
@@ -116,9 +129,8 @@ export default function Settings() {
               <button
                 type="button"
                 onClick={() => {
-                  // TODO: simpan ke backend
-                  setSaved("profil");
-                  setTimeout(() => setSaved(null), 2000);
+                  saveSettings({ name });
+                  flash("profil");
                 }}
                 className={buttonClasses("ink", "md") + " w-fit"}
               >
@@ -184,7 +196,7 @@ export default function Settings() {
               />
             </div>
           </div>
-          {saved === "rekening" && (
+          {savedTab === "rekening" && (
             <p className="text-sm text-status-paid-ink" role="status" aria-live="polite">
               Disimpan
             </p>
@@ -192,9 +204,8 @@ export default function Settings() {
           <button
             type="button"
             onClick={() => {
-              // TODO: simpan ke backend
-              setSaved("rekening");
-              setTimeout(() => setSaved(null), 2000);
+              saveSettings({ bankName, accountNumber, accountName });
+              flash("rekening");
             }}
             className={buttonClasses("ink", "md") + " w-fit"}
           >
@@ -230,21 +241,21 @@ export default function Settings() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-medium">Opasitas watermark</p>
-                <p className="text-sm text-muted">Semakin tinggi semakin terlihat</p>
+                <p className="text-sm text-muted">Semakin tinggi semakin terlihat · pratinjau di portal klien ikut berubah</p>
               </div>
               <span className="text-sm font-mono text-ink">{watermarkOpacity}%</span>
             </div>
             <input
               type="range"
-              min="10"
-              max="50"
-              step="5"
+              min="0"
+              max="100"
+              step="1"
               value={watermarkOpacity}
               onChange={(e) => setWatermarkOpacity(Number(e.target.value))}
               className="h-2 bg-border rounded-full appearance-none accent-accent-lime [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink"
             />
           </div>
-          {saved === "watermark" && (
+          {savedTab === "watermark" && (
             <p className="text-sm text-status-paid-ink" role="status" aria-live="polite">
               Disimpan
             </p>
@@ -253,9 +264,8 @@ export default function Settings() {
             type="button"
             disabled={!watermarkEnabled}
             onClick={() => {
-              // TODO: simpan ke backend
-              setSaved("watermark");
-              setTimeout(() => setSaved(null), 2000);
+              saveSettings({ watermarkEnabled, watermarkOpacity });
+              flash("watermark");
             }}
             className={buttonClasses(watermarkEnabled ? "ink" : "outline", "md") + " w-fit"}
           >

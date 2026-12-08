@@ -1,17 +1,30 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
-import { getPortal, getPreviews } from "../lib/mock";
-import { formatIDR } from "../lib/utils";
+import { getFileSize, getPortal, getPreviews } from "../lib/mock";
+import { formatBytes, formatIDR } from "../lib/utils";
 
 export default function ClientPortal() {
   const { token = "" } = useParams();
   const portal = getPortal(token);
   const [active, setActive] = useState(0);
+  const [zoom, setZoom] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
   const scrollStrip = (dir: 1 | -1) => stripRef.current?.scrollBy({ left: dir * 352, behavior: "smooth" });
+
+  // Modal fullscreen: Esc menutup, kunci scroll halaman di belakang.
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setZoom(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [zoom]);
 
   if (!portal) {
     return (
@@ -48,7 +61,7 @@ export default function ClientPortal() {
         {/* Preview + thumbnail */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-            <PreviewImage src={preview(active)} seed={`karya-${active}`} className="aspect-[3/2] w-full" />
+            <PreviewImage src={preview(active)} seed={`karya-${active}`} className="aspect-[3/2] w-full" onZoom={() => setZoom(true)} />
             <span className="absolute left-4 top-4">
               <Badge tone="locked">File HD Terkunci</Badge>
             </span>
@@ -86,6 +99,7 @@ export default function ClientPortal() {
                   <span className="mt-1.5 block truncate text-xs text-muted" title={f}>
                     {f}
                   </span>
+                  <span className="block text-[11px] text-muted">{formatBytes(getFileSize(portal.slug, i))}</span>
                 </button>
               ))}
             </div>
@@ -122,12 +136,12 @@ export default function ClientPortal() {
           </div>
           <hr className="border-border" />
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1 text-sm [scrollbar-width:thin]">
-            {files.map((f) => (
+            {files.map((f, i) => (
               <li key={f} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate" title={f}>
                   {f}
                 </span>
-                <span className="shrink-0 text-xs text-muted">HQ</span>
+                <span className="shrink-0 text-xs text-muted">{formatBytes(getFileSize(portal.slug, i))}</span>
               </li>
             ))}
           </ul>
@@ -144,6 +158,40 @@ export default function ClientPortal() {
           <p className="text-center text-[11px] text-muted">QRIS · Virtual Account · otomatis terbuka setelah lunas</p>
         </aside>
       </div>
+
+      {zoom && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Preview penuh ${current}`}
+          className="fixed inset-0 z-50 flex flex-col bg-ink/95 p-4 sm:p-8"
+          onClick={() => setZoom(false)}
+        >
+          <div className="flex items-center justify-between gap-4 text-canvas">
+            <p className="min-w-0 truncate text-sm font-medium" title={current}>
+              {current} · {formatBytes(getFileSize(portal.slug, active))}
+            </p>
+            <button
+              type="button"
+              onClick={() => setZoom(false)}
+              aria-label="Tutup preview"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-canvas/10 text-2xl leading-none hover:bg-canvas/20"
+            >
+              ×
+            </button>
+          </div>
+          <div className="mt-4 min-h-0 flex-1 overflow-auto" onClick={(e) => e.stopPropagation()}>
+            <PreviewImage
+              src={preview(active)}
+              seed={`karya-${active}`}
+              className="mx-auto h-full w-full rounded-card"
+            />
+          </div>
+          <p className="mt-3 text-center text-[11px] text-canvas/70">
+            Preview ber-watermark · Esc untuk menutup · bukan file asli
+          </p>
+        </div>
+      )}
     </div>
   );
 }

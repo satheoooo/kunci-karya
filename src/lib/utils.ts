@@ -36,6 +36,20 @@ export function greetingID(date: Date = new Date()): string {
   return "Selamat malam";
 }
 
+/** Ukuran file ramah dibaca: 1234 → "1,2 KB". Tanpa nilai → "-". */
+export function formatBytes(bytes?: number): string {
+  if (bytes === undefined || Number.isNaN(bytes)) return "-";
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB"];
+  let v = bytes / 1024;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  return `${v.toLocaleString("id-ID", { maximumFractionDigits: 1 })} ${units[i]}`;
+}
+
 /** URL portal klien mengikuti origin tempat app berjalan (lokal maupun produksi). */
 export function portalUrl(slug: string): string {
   return `${window.location.origin}/p/${slug}`;

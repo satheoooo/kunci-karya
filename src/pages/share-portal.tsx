@@ -54,12 +54,9 @@ export default function SharePortal() {
       "Jika ada pertanyaan atau kendala saat mengakses portal, silakan beri tahu saya. Terima kasih banyak atas kerja samanya! 🙏",
     ].join("\n");
   const message = build((s) => `*${s}*`); // WhatsApp markdown
-  const messageNodes = build((s) => `<b>${s}</b>`)
-    .split("\n")
-    .flatMap((line, i) => [
-      ...line.split(/<b>|<\/b>/).map((chunk, j) => (j % 2 === 1 ? <strong key={`${i}-${j}`}>{chunk}</strong> : chunk)),
-      i > 0 ? "\n" : null,
-    ]);
+  // Pesan bisa diedit pekerja sebelum dikirim; default = template di atas.
+  const [draft, setDraft] = useState<string | null>(null);
+  const waText = draft ?? message;
 
   async function copy() {
     try {
@@ -116,7 +113,7 @@ export default function SharePortal() {
               {copied ? "Tersalin!" : "Salin Link Portal"}
             </Button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(waText)}`}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("lime", "md")}
@@ -128,8 +125,30 @@ export default function SharePortal() {
           <hr className="border-border" />
 
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-medium">Pesan untuk client</p>
-            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-muted">{messageNodes}</p>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="client-message" className="text-xs font-medium">
+                Pesan untuk client
+              </label>
+              {draft !== null && (
+                <button
+                  type="button"
+                  onClick={() => setDraft(null)}
+                  className="cursor-pointer text-xs text-muted underline hover:text-ink"
+                >
+                  Kembalikan template
+                </button>
+              )}
+            </div>
+            <textarea
+              id="client-message"
+              value={waText}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={10}
+              className="w-full resize-y rounded-lg border border-border bg-canvas p-4 text-sm leading-relaxed text-muted focus:outline-none focus:ring-2 focus:ring-ink"
+            />
+            <p className="text-[11px] text-muted">
+              Bisa diedit sebelum dikirim. Tombol WhatsApp memakai teks ini.
+            </p>
           </div>
         </Card>
 

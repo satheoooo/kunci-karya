@@ -142,6 +142,22 @@ function fileNames(slug: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => `${slug}-${String(i + 1).padStart(2, "0")}.jpg`);
 }
 
+export function getFileNames(slug: string, count: number): string[] {
+  return fileNames(slug, count);
+}
+
+/** Ukuran byte satu file: dari panjang dataURL preview yang tersimpan (nyata). */
+export function getFileSize(slug: string, index: number): number | undefined {
+  const data = getPreviews(slug)[index];
+  if (!data) return undefined;
+  const comma = data.indexOf(",");
+  if (comma < 0) return undefined;
+  const b64 = data.slice(comma + 1);
+  // base64 → byte, abaikan padding '='
+  const pad = (b64.match(/=+$/) ?? [""])[0].length;
+  return Math.floor((b64.length * 3) / 4) - pad;
+}
+
 /**
  * Data portal klien untuk `/p/:slug`. Diturunkan dari proyek yang sama seperti
  * dashboard — jadi link yang dibagikan pekerja menampilkan proyeknya sendiri.
