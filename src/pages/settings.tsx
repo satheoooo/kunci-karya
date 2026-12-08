@@ -18,11 +18,28 @@ export default function Settings() {
 
   const flash = (tab: "profil" | "rekening" | "watermark") => {
     setSavedTab(tab);
-    setTimeout(() => setSavedTab(null), 2000);
+    setTimeout(() => setSavedTab(null), 2500);
+  };
+  const toastLabel: Record<NonNullable<typeof savedTab>, string> = {
+    profil: "Perubahan profil disimpan",
+    rekening: "Rekening payout disimpan",
+    watermark: "Pengaturan watermark disimpan",
   };
 
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-10">
+      {/* Toast simpan — di atas, hilang sendiri */}
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-6 z-50 flex justify-center px-4">
+        {savedTab && (
+          <div
+            role="status"
+            className="pointer-events-auto flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-canvas shadow-lg"
+          >
+            <span aria-hidden="true">✓</span>
+            {toastLabel[savedTab]}
+          </div>
+        )}
+      </div>
       {/* Header */}
       <div className="flex flex-col gap-3">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PENGATURAN</p>
@@ -114,11 +131,6 @@ export default function Settings() {
                   placeholder="Nama Anda"
                 />
               </div>
-              {savedTab === "profil" && (
-                <p className="text-sm text-status-paid-ink" role="status" aria-live="polite">
-                  Disimpan
-                </p>
-              )}
               <button
                 type="button"
                 onClick={() => {
@@ -189,11 +201,6 @@ export default function Settings() {
               />
             </div>
           </div>
-          {savedTab === "rekening" && (
-            <p className="text-sm text-status-paid-ink" role="status" aria-live="polite">
-              Disimpan
-            </p>
-          )}
           <button
             type="button"
             onClick={() => {
@@ -248,11 +255,6 @@ export default function Settings() {
               className="h-2 bg-border rounded-full appearance-none accent-accent-lime [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink"
             />
           </div>
-          {savedTab === "watermark" && (
-            <p className="text-sm text-status-paid-ink" role="status" aria-live="polite">
-              Disimpan
-            </p>
-          )}
           <button
             type="button"
             disabled={!watermarkEnabled}
