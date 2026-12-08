@@ -35,41 +35,31 @@ export default function SharePortal() {
   const stepsData = steps.map((s) =>
     s.n === "02" ? { ...s, body: `Bayar ${formatIDR(price)} via QRIS / VA.` } : s,
   );
-  // Satu sumber isi: WA pakai *bold*, panel pakai <strong>. Emoji secukupnya.
-  const messageParts = {
-    greet: `Halo ${client} 👋`,
-    body: `Karya untuk proyek ${name} sudah selesai dan siap ditinjau ✨`,
-    pay: `Silakan buka portal berikut untuk melihat preview dan menyelesaikan pelunasan sebesar ${formatIDR(price)} 💳`,
-    note: `File resolusi tinggi otomatis tersedia setelah pembayaran dikonfirmasi 🔓`,
-    bye: `Terima kasih 🙏`,
-  };
-  const message = [
-    messageParts.greet,
-    "",
-    `*${messageParts.body}*`,
-    "",
-    `${messageParts.pay}`,
-    url,
-    "",
-    messageParts.note,
-    "",
-    messageParts.bye,
-  ].join("\n");
-  const messageNodes = (
-    <>
-      {messageParts.greet}
-      {"\n\n"}
-      <strong>{messageParts.body}</strong>
-      {"\n\n"}
-      {messageParts.pay}
-      {"\n"}
-      {url}
-      {"\n\n"}
-      {messageParts.note}
-      {"\n\n"}
-      {messageParts.bye}
-    </>
-  );
+  // Satu sumber isi: WA pakai *bold*, panel pakai <strong>.
+  const greet = `Halo ${client} 👋,`;
+  const build = (bold: (s: string) => string) =>
+    [
+      greet,
+      "",
+      `Dengan senang hati saya informasikan bahwa pengerjaan proyek "${bold(name)}" telah selesai dan siap untuk ditinjau ✨`,
+      "",
+      "Silakan akses tautan portal klien di bawah ini untuk melihat preview hasil akhir sekaligus menyelesaikan administrasi pelunasan:",
+      `🔗 ${url}`,
+      "",
+      "Detail Ringkas:",
+      `- Proyek: ${bold(name)}`,
+      `- Sisa Pelunasan: ${bold(formatIDR(price))}`,
+      "- Akses File: Seluruh master file dan aset resolusi tinggi akan otomatis terbuka dan siap diunduh segera setelah pembayaran terkonfirmasi oleh sistem.",
+      "",
+      "Jika ada pertanyaan atau kendala saat mengakses portal, silakan beri tahu saya. Terima kasih banyak atas kerja samanya! 🙏",
+    ].join("\n");
+  const message = build((s) => `*${s}*`); // WhatsApp markdown
+  const messageNodes = build((s) => `<b>${s}</b>`)
+    .split("\n")
+    .flatMap((line, i) => [
+      ...line.split(/<b>|<\/b>/).map((chunk, j) => (j % 2 === 1 ? <strong key={`${i}-${j}`}>{chunk}</strong> : chunk)),
+      i > 0 ? "\n" : null,
+    ]);
 
   async function copy() {
     try {
