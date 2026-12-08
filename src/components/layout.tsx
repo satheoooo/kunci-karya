@@ -3,6 +3,7 @@ import { Badge } from "./badge";
 import { buttonClasses } from "./button";
 import { Footer } from "./footer";
 import { getPortal } from "../lib/mock";
+import { useSettings } from "../lib/settings";
 import { Logo } from "./logo";
 
 /** Hanya rute yang benar-benar ada. */
@@ -18,6 +19,7 @@ const links = [
  * halaman kerja hanya menautkan ke rute kerja (`/onboarding`, `/proyek/:id/...`).
  */
 export function AppLayout() {
+  const { name, avatar } = useSettings();
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">
@@ -47,13 +49,15 @@ export function AppLayout() {
             <Link to="/proyek/baru" className={buttonClasses("ink", "md")}>
               + Buat Proyek Baru
             </Link>
-            <img
-              src="/avatar-reza.jpg"
-              alt="Foto profil Reza"
-              width={48}
-              height={48}
-              className="hidden size-12 rounded-full object-cover object-[90%_50%] md:block"
-            />
+            <Link to="/pengaturan" aria-label="Buka pengaturan profil" className="hidden md:block">
+              <img
+                src={avatar}
+                alt={`Foto profil ${name}`}
+                width={48}
+                height={48}
+                className="size-12 rounded-full object-cover object-[90%_50%] border border-border"
+              />
+            </Link>
           </div>
         </div>
       </header>

@@ -71,16 +71,9 @@ export default function Settings() {
                 height={96}
                 className="size-24 rounded-full object-cover object-[90%_50%] border border-border"
               />
-              <span
-                role="button"
-                tabIndex={0}
+              <label
+                htmlFor="avatar-upload"
                 className="absolute bottom-0 right-0 size-9 rounded-full bg-accent-lime flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    (document.getElementById("avatar-upload") as HTMLInputElement).click();
-                  }
-                }}
               >
                 <input
                   id="avatar-upload"
@@ -105,7 +98,7 @@ export default function Settings() {
                 <span className="size-5 text-ink" aria-hidden="true">
                   <CameraIcon />
                 </span>
-              </span>
+              </label>
             </div>
             <div className="flex-1 flex flex-col gap-4">
               <div>

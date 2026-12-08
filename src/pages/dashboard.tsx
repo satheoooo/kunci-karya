@@ -5,6 +5,7 @@ import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
 import { statusLabel, useProjects } from "../lib/mock";
 import { feePercent, planLabel } from "../lib/account";
+import { useSettings } from "../lib/settings";
 import { currentMonthYear, formatIDR, greetingID } from "../lib/utils";
 import type { Project, ProjectStatus } from "../types";
 
@@ -37,6 +38,8 @@ function useStats(projects: Project[]) {
 /** Halaman 01 Figma — dashboard utama pekerja kreatif. */
 export default function Dashboard() {
   const [copied, setCopied] = useState<string | null>(null);
+  const { name } = useSettings();
+  const firstName = name.trim().split(/\s+/)[0] || "kamu";
   const projects = useProjects();
   const stats = useStats(projects);
   const empty = projects.length === 0;
@@ -58,7 +61,7 @@ export default function Dashboard() {
         <div className="flex flex-col gap-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RUANG KERJA KREATIF</p>
           <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Fokus berkarya Bayaran terjaga.</h1>
-          <p className="text-[15px] text-muted">{greetingID()}, Dimas. Semua karya dan pembayaranmu, dalam satu ruang.</p>
+          <p className="text-[15px] text-muted">{greetingID()}, {firstName}. Semua karya dan pembayaranmu, dalam satu ruang.</p>
         </div>
         <p className="hidden shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:block">
           {currentMonthYear()}

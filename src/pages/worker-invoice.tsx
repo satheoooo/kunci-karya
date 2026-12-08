@@ -2,13 +2,15 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
-import { getProject, statusLabel, workerName } from "../lib/mock";
+import { getProject, statusLabel } from "../lib/mock";
 import { feePercent, netPayout, platformFee } from "../lib/account";
+import { useSettings } from "../lib/settings";
 import { formatDateID, formatIDR, invoiceNumber } from "../lib/utils";
 
 /** Halaman 07 Figma — invoice sisi PEKERJA: rincian pendapatan, potongan, payout. */
 export default function WorkerInvoice() {
   const { id = "p1" } = useParams();
+  const { bankName, accountNumber, accountName } = useSettings();
   const project = getProject(id);
 
   if (!project) {
@@ -76,8 +78,8 @@ export default function WorkerInvoice() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PAYOUT</p>
           <div>
             <p className="text-xs text-muted">Ditransfer ke</p>
-            <p className="font-semibold">BCA · 0812 3456 789</p>
-            <p className="text-sm text-muted">a.n. {workerName}</p>
+            <p className="font-semibold">{bankName} · {accountNumber}</p>
+            <p className="text-sm text-muted">a.n. {accountName}</p>
           </div>
           <p className="text-2xl font-bold">{formatIDR(net)}</p>
           {/* Proyek lunas = portal ditutup; Buka Proyek hanya untuk yang masih terkunci. */}

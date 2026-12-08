@@ -4,10 +4,12 @@ import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
 import { getFileSize, getPortal, getPreviews } from "../lib/mock";
+import { useSettings } from "../lib/settings";
 import { formatBytes, formatIDR } from "../lib/utils";
 
 export default function ClientPortal() {
   const { token = "" } = useParams();
+  const { name: workerName } = useSettings();
   const portal = getPortal(token);
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -52,7 +54,7 @@ export default function ClientPortal() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PORTAL PRIVAT · TANPA AKUN</p>
         <h1 className="max-w-[820px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">{portal.name}</h1>
         <p className="text-[15px] text-muted">
-          Karya dari <strong className="font-semibold text-ink">{portal.worker}</strong> · preview ter-watermark, file
+          Karya dari <strong className="font-semibold text-ink">{workerName}</strong> · preview ter-watermark, file
           HD terbuka setelah pelunasan.
         </p>
       </div>
