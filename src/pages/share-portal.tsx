@@ -35,19 +35,41 @@ export default function SharePortal() {
   const stepsData = steps.map((s) =>
     s.n === "02" ? { ...s, body: `Bayar ${formatIDR(price)} via QRIS / VA.` } : s,
   );
-  // Satu sumber teks: dipakai tombol WhatsApp dan panel "Pesan untuk client".
+  // Satu sumber isi: WA pakai *bold*, panel pakai <strong>. Emoji secukupnya.
+  const messageParts = {
+    greet: `Halo ${client} 👋`,
+    body: `Karya untuk proyek ${name} sudah selesai dan siap ditinjau ✨`,
+    pay: `Silakan buka portal berikut untuk melihat preview dan menyelesaikan pelunasan sebesar ${formatIDR(price)} 💳`,
+    note: `File resolusi tinggi otomatis tersedia setelah pembayaran dikonfirmasi 🔓`,
+    bye: `Terima kasih 🙏`,
+  };
   const message = [
-    `Halo ${client},`,
+    messageParts.greet,
     "",
-    `Karya untuk proyek "${name}" sudah selesai dan siap ditinjau.`,
+    `*${messageParts.body}*`,
     "",
-    `Silakan buka portal berikut untuk melihat preview dan menyelesaikan pelunasan sebesar ${formatIDR(price)}:`,
+    `${messageParts.pay}`,
     url,
     "",
-    "File resolusi tinggi akan otomatis tersedia untuk diunduh setelah pembayaran dikonfirmasi.",
+    messageParts.note,
     "",
-    "Terima kasih.",
+    messageParts.bye,
   ].join("\n");
+  const messageNodes = (
+    <>
+      {messageParts.greet}
+      {"\n\n"}
+      <strong>{messageParts.body}</strong>
+      {"\n\n"}
+      {messageParts.pay}
+      {"\n"}
+      {url}
+      {"\n\n"}
+      {messageParts.note}
+      {"\n\n"}
+      {messageParts.bye}
+    </>
+  );
 
   async function copy() {
     try {
@@ -117,7 +139,7 @@ export default function SharePortal() {
 
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium">Pesan untuk client</p>
-            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-muted">{message}</p>
+            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-muted">{messageNodes}</p>
           </div>
         </Card>
 
