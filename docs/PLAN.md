@@ -51,7 +51,7 @@ Scaffold + Neon + handler ada, `cargo check` bersih, tapi **belum terbukti jalan
 - [x] Invoice endpoint + webhook pembayaran — handler `invoices.rs` (`/webhook/payment`, `terkunci → lunas`).
 - [x] Konek DB PostgreSQL (Neon, ap-southeast-1), 6 migrasi jalan.
 - [x] Upload ke Cloudflare R2 beneran (presign SigV4 sendiri di `src/r2.rs` tanpa aws-sdk-s3; kredensial dari `.env`, endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
-- [ ] Generate preview ber-watermark server-side (thumbnail 640px, watermark brand).
+- [x] Generate preview ber-watermark server-side (`src/preview.rs`, crate `image`; thumbnail 640px, watermark tiled dari `assets/watermark.png`; `POST /api/projects/:id/files/:file_id/preview` baca HD dari R2 lalu simpan preview ke R2).
 - [ ] Integrasi Midtrans/Xendit nyata (QRIS + VA), webhook dengan idempotency key.
 - [x] Signed URL unduhan HD berlaku 24 jam (`GET /api/projects/:id/files/:file_id/download`).
 - [ ] Invoice: nomor urut permanen, PDF, kirim email ke kedua pihak.
