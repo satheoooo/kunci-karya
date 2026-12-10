@@ -2,12 +2,7 @@
 
 Client Portal & Payment Lock. File HD terkunci sampai klien melunasi via QRIS/VA, lalu terbuka otomatis + invoice. Referensi UI: Figma "KunciKarya" (15 frame).
 
-## Prinsip
-
-1. Frontend dulu (mock), backend menyusul — UI bisa diverifikasi tanpa API.
-2. Dua dunia terpisah: pekerja (`/`, `/proyek/*`) tak pernah menautkan portal klien (`/p/:token/*`).
-3. Tanpa dependensi baru sebelum benar-benar perlu (stdlib React + Tailwind v4 saja).
-4. Semua nilai UI lewat design token (lihat docs/DESIGN.md).
+> Status **hanya** ditulis di file ini. Aturan mengikat: `.specify/memory/constitution.md`. Posisi sesi terakhir: `docs/HANDOFF.md`.
 
 ## Fase 0 — Fondasi UI ✅
 
@@ -41,46 +36,47 @@ Client Portal & Payment Lock. File HD terkunci sampai klien melunasi via QRIS/VA
 - [x] Badge & CTA portal ikut status lunas; index file aktif diklem aman saat daftar menyusut.
 - [x] Fix: URL portal ikut `window.location.origin` (bukan domain hardcode), sapaan per jam lokal, typo class settings.
 
-## Fase 3 — Backend Laravel Rust (belum selesai)
+## Fase 3 — Backend Laravel Rust (jalan lokal, belum deploy)
 
-Scaffold + Neon + handler ada, `cargo check` bersih, tapi **belum terbukti jalan sampai deploy** (dan belum di-push).
+Repo `kuncikarya-api`, ter-push: `785946a` scaffold → `ea75d93` Neon → `24ea017` auth+CRUD+invoice → `cb81388` R2 → `bacd938` preview watermark → `a7d18f4` Midtrans → `667f926` portal publik.
 
 - [x] Auth pekerja (email + password, session cookie) — handler `auth.rs` (register/login/logout/me), extractor `Authenticated<User>`.
 - [x] CRUD proyek — handler `projects.rs` (index/show/store/update/destroy, owner-scoped).
 - [x] Upload file endpoint — handler `project_files.rs` (index/store/destroy + presigned).
-- [x] Invoice endpoint + webhook pembayaran — handler `invoices.rs` (`/webhook/payment`, `terkunci → lunas`).
 - [x] Konek DB PostgreSQL (Neon, ap-southeast-1), 6 migrasi jalan.
 - [x] Upload ke Cloudflare R2 beneran (presign SigV4 sendiri di `src/r2.rs` tanpa aws-sdk-s3; kredensial dari `.env`, endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`).
-- [x] Generate preview ber-watermark server-side (`src/preview.rs`, crate `image`; thumbnail 640px, watermark tiled dari `assets/watermark.png`; `POST /api/projects/:id/files/:file_id/preview` baca HD dari R2 lalu simpan preview ke R2).
-- [ ] Integrasi Midtrans/Xendit nyata (QRIS + VA), webhook dengan idempotency key.
+- [x] Generate preview ber-watermark server-side (`src/preview.rs`, crate `image`; thumbnail 640px, watermark tiled dari `assets/watermark.png`; `POST /api/projects/:id/files/:file_id/preview`).
 - [x] Signed URL unduhan HD berlaku 24 jam (`GET /api/projects/:id/files/:file_id/download`).
-- [ ] Invoice: nomor urut permanen, PDF, kirim email ke kedua pihak.
+- [x] Invoice endpoint + webhook pembayaran bertanda tangan — `invoices.rs` (`/api/webhook/payment`, idempoten via status invoice, `terkunci → lunas`).
+- [x] Integrasi Midtrans Snap (QRIS + VA) — `src/midtrans.rs` + `POST /api/projects/:id/invoice/checkout`. Butuh `MIDTRANS_SERVER_KEY` di `.env`; belum diisi di mesin dev → 503.
+- [x] Portal klien publik — `handlers/portal.rs`: `GET /api/p/{token}` (proyek + invoice + preview + `download_url` hanya bila lunas), `POST /api/p/{token}/bayar`.
+- [ ] Invoice: PDF + email ke kedua pihak (nomor urut sudah `INV/YYYY/MM/NNNN`).
+- [ ] Rate limit endpoint portal publik.
 
 ## Fase 4 — Produksi
 
-- [ ] Deploy frontend Vercel; backend Railway/Render; DB PostgreSQL.
-- [ ] Domain + HTTPS + rate limit portal publik.
-- [x] Paket Pro: 0% potongan; free tier 5% — sudah ditanam di `src/lib/account.ts` (sisi backend menyusul saat auth/plan jalan).
+- [ ] Deploy backend (Railway/Render) + domain + HTTPS; frontend Vercel sudah live.
+- [ ] Sambung frontend ke API — sekarang 0 `fetch` di `src/`, semua mock localStorage.
+- [x] Paket Pro 0% / Free 5% di frontend (`src/lib/account.ts`); backend belum membedakan plan.
 
 ## Roadmap v1.2 — Chat pekerja ↔ klien
 
-Inti fitur: chat teks di dalam portal, terikat satu proyek. Sesi kedaluwarsa = tidak bisa chat lagi.
+Masih perencanaan; spesifikasi lengkap di `specs/001-client-worker-chat/` (spec, plan, tasks).
 
-- [ ] Chat **polling** (interval 3–5 detik), bukan realtime websocket — 1 tabel `messages` + 2 endpoint GET/POST. Cukup untuk kebutuhan bisnis, effort ~2–3 hari.
-- [ ] Chat terikat proyek: aktif setelah klien membayar (deposit/lunas) — menutup celah bypass pembayaran di luar platform.
-- [ ] Sesi kedaluwarsa otomatis: 7 hari setelah `lunas`, endpoint kirim pesan ditutup (`chat_closed_at`); history tetap bisa dibaca.
-- [ ] Notifikasi ada pesan baru: email minimal (in-app badge menyusul).
-- [ ] **Skip dulu** (naikkan effort tanpa nilai sekarang): lampiran file di chat, websocket realtime (Laravel Reverb/Pusher), typing indicator, read receipt.
-- [ ] Risiko yang dipantau: chat jadi jalankan negosiasi di luar platform (bypass potongan) — disiplinkan lewat aturan sesi & pemicu pembayaran di atas.
+- [ ] Chat **polling** 3–5 detik — tabel `messages` sudah dimigrasi, endpoint GET/POST belum.
+- [ ] Aktif hanya setelah lunas; kirim ditutup bila `chat_closed_at` lewat (7 hari).
+- [ ] Notifikasi email pesan baru.
+- [ ] Skip dulu: lampiran, websocket realtime, typing indicator, read receipt.
+- [ ] Risiko dipantau: chat jadi jalur negosiasi di luar platform (bypass potongan).
 
 ## Keputusan desain alur
 
 - Tombol "+ Buat Proyek Baru" → `/proyek/baru` (halaman 02).
 - Submit buat proyek (wajib ≥1 file) → `/proyek/:id/bagikan` (halaman 03).
 - Aksi baris dashboard mengikuti status: `terkunci` = Salin Link Portal + Lihat Invoice + pensil (edit); `lunas` = Lihat Invoice + hapus.
-- **Revisi saat ini manual** — klien menyampaikan revisi lewat chat eksternal pekerja masing-masing (WhatsApp, Telegram, Discord, dsb.). Chat in-platform baru jadi fase v1.2 (di bawah).
+- **Revisi saat ini manual** — klien menyampaikan revisi lewat chat eksternal pekerja masing-masing (WhatsApp, Telegram, Discord, dsb.). Chat in-platform baru fase v1.2.
 - Klien tak perlu akun: satu link privat adalah autentikasinya (token acak panjang di produksi).
-- Pembayaran lunas **hanya** dari webhook gateway — tombol "Saya Sudah Bayar" saat ini simulasi (ponytail).
+- Pembayaran lunas **hanya** dari webhook gateway — tombol "Saya Sudah Bayar" di UI masih simulasi (ponytail).
 
 ## Cara lihat sisi klien (sekarang, mock)
 
@@ -94,3 +90,5 @@ Buka langsung URL portal — tidak ada tautan dari dashboard (by design). Slug =
 ```
 
 Dev: `npm run dev` lalu `http://localhost:5173/p/koleksi-raya`.
+
+Backend nyata: proyek di DB punya `portal_token`; API portal `GET /api/p/{portal_token}` (detail di `docs/HANDOFF.md`).

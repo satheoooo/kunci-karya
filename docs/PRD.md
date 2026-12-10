@@ -91,11 +91,12 @@ Alur client: buka `/p/:slug` → lihat preview ber-watermark → bayar QRIS/VA �
 ### 6.3 Teknologi
 
 - **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4, React Router.
-- **Backend (rencana):** Laravel Rust (Rust-first) + PostgreSQL.
-- **Database (rencana):** Neon Postgres.
-- **Storage:** Cloudflare R2 privat (file HD) + publik (preview ber-watermark).
-- **Pembayaran:** Midtrans/Xendit QRIS + VA, verifikasi via webhook.
-- **State (MVP):** In-memory store reaktif via `useSyncExternalStore`; diganti API + React Query saat backend jalan.
+- **Backend:** Laravel Rust (Rust-first) + PostgreSQL — repo `kuncikarya-api`, sudah jalan lokal.
+- **Database:** Neon Postgres (ap-southeast-1).
+- **Storage:** Cloudflare R2 privat (file HD) + preview ber-watermark hasil render server.
+- **Pembayaran:** Midtrans Snap QRIS + VA, verifikasi lewat webhook bertanda tangan.
+- **State (MVP):** store mock `useSyncExternalStore` + localStorage; diganti `fetch` ke API saat frontend disambung.
+
 
 ### 6.4 Asumsi & Pertanyaan Terbuka
 
@@ -118,18 +119,9 @@ Alur client: buka `/p/:slug` → lihat preview ber-watermark → bayar QRIS/VA �
 - Notifikasi WhatsApp saat pembayaran diterima.
 - Wallet & payout otomatis.
 
-### Status implementasi (per Desember 2026)
+### Status implementasi
 
-| Area | Status | Bukti di kode |
-| --- | --- | --- |
-| Dashboard live | Selesai (mock) | `pages/dashboard.tsx`, ringkasan dari `useProjects()` |
-| Buat proyek + upload pilih file | Selesai (mock) | `pages/create-project.tsx` |
-| Portal klien dari slug | Selesai (mock) | `getPortal(slug)` di `lib/mock.ts` |
-| Checkout QRIS/VA | Simulasi | `pages/checkout.tsx`, QR statis |
-| Auto-unlock + invoice | Simulasi | `pages/success.tsx`, unduhan `href="#"` |
-| Backend, R2, webhook | Belum | Fase 3 `docs/PLAN.md` |
-
-Catatan: yang "Selesai (mock)" adalah perilaku UI lengkap dengan data in-memory; hilang saat reload. Yang "Simulasi" tidak memverifikasi pembayaran nyata.
+Status per area dipelihara di satu tempat: `docs/PLAN.md` (Fase 0–4 + roadmap). Dokumen ini sengaja tidak memuat tabel status agar tidak ada dua sumber yang bisa berbeda.
 
 ### Sengaja tidak dikerjakan dulu
 - Watermark video.

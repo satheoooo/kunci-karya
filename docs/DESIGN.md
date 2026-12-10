@@ -43,13 +43,22 @@ Shadow: tidak ada (flat, bedakan pakai border + surface).
 
 ## 4. Komponen (sumber: `src/components/`)
 
-- **Button** — varian `lime | ink | outline`, size `sm 36 / md 46 / lg 52`, pill, default `type="button"`. Navigasi pakai `buttonClasses(v, s)` di `<Link>`.
-- **Badge** — `locked | paid | pro | neutral`; 11px uppercase semibold, pill.
+Semua komponen meneruskan `className` (merge `cn()`), props diperluas dari elemen native, warna hanya dari token. Tanpa library UI.
+
+- **Button** — `variant: lime | ink | outline` (default `ink`), `size: sm 36 / md 46 / lg 52`, pill, `type="button"` default. Navigasi pakai `buttonClasses(v, s)`.
+- **Badge** — `tone: locked | paid | pro | neutral`; 11px uppercase semibold, pill. `locked` kuning (terkunci/revisi/menunggu), `paid` hijau, `pro` lime.
 - **Card** (putih r16 + border) vs **Panel** (surface r20 + p-8): Card untuk konten/list; Panel untuk ringkasan samping.
-- **Field** — label 12px di atas, input h-14 r20; `emphasized` untuk nominal (2xl bold).
-- **Logo** — aset resmi `public/logo-header.svg` (glyph K + wordmark), dirender `<img>`; header 28, footer 22.
-- **Footer** — band surface: logo+tagline, 3 tautan, hr, hak cipta + `note` kontekstual.
-- **PreviewImage** — foto picsum ber-watermark logo (canvas composite), klik kanan diblokir; ganti dengan signed URL ber-watermark dari server saat backend jalan.
+- **Field** — props wajib `id` + `label` (a11y `htmlFor`), opsional `hint`, `emphasized` untuk nominal; input h-14 r20.
+- **Logo** — aset resmi `public/logo-header.svg` via `<img>`; prop `height` (header 28, footer 22). Favicon `public/logo-icon.svg`.
+- **Footer** — band surface: logo+tagline, 3 tautan, hr, hak cipta + prop `note` kontekstual.
+- **PreviewImage** — props `seed`, `className`; composite watermark logo via canvas (900×600, q 0.72), klik kanan diblokir. ponytail: proteksi UX bukan DRM; pindah ke signed URL server saat backend dipakai penuh.
+- **Layout** — `AppLayout` (pekerja: header logo + NavLink Proyek + CTA + avatar) & `ClientLayout` (klien: logo + badge status kontekstual rute, badge "LUNAS · FILE HD TERBUKA" di `/sukses` & `/invoice`).
+- **ErrorBoundary** — pembungkus rute; jangan hapus, dipakai di `src/App.tsx`.
+
+Helper `src/lib/utils.ts`: `cn(...classes)`, `formatIDR(n)` → `Rp2.500.000`, `currentMonthYear()`, `formatDateID(d)` → `6 Desember 2026`, `invoiceNumber(id)` → `INV/2026/12/0004`.
+
+Data mock `src/lib/mock.ts`: `projects` seed, `useProjects()`, `getProject(id)`, `getPortal(slug)`, `markPaid(slug)`, `statusLabel`. Satu sumber data dashboard ↔ portal; slug tak dikenal → `undefined` + empty state. ponytail: diganti fetch API saat frontend disambung.
+
 
 ## 5. Layout halaman
 

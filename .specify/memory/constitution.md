@@ -48,7 +48,7 @@ kontras minimal WCAG AA; target sentuh 44px; ikon SVG, bukan emoji.
 Suatu perubahan dianggap selesai hanya setelah dibuktikan: tes lulus, atau
 jalur HTTP nyata dijalankan terhadap server dan hasilnya dibaca (termasuk
 jalur tulis). Jangan laporkan sukses dari "200" tanpa memeriksa datanya.
-Dokumentasi (PLAN.md, CATATAN.md) disinkronkan dalam perubahan yang sama.
+Dokumentasi (`docs/PLAN.md`, `docs/HANDOFF.md`) disinkronkan dalam perubahan yang sama.
 
 ## Batasan Teknologi
 
@@ -64,7 +64,7 @@ Dokumentasi (PLAN.md, CATATAN.md) disinkronkan dalam perubahan yang sama.
 
 - Spec sebelum kode untuk fitur baru: `/speckit-specify` → `/speckit-plan` →
   `/speckit-tasks` → `/speckit-implement` → `/speckit-converge`.
-- Satu fitur = satu spec di `.specify/specs/`.
+- Satu fitur = satu spec di `specs/`.
 - Migrasi database bersifat forward-only dan dijalankan eksplisit
   (`cargo run -- migrate`), tidak otomatis saat server boot.
 - Commit kecil dan bermakna; pesan commit Bahasa Indonesia yang menyebut apa

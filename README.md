@@ -24,21 +24,23 @@ npm run dev        # buka http://localhost:5173
 
 Sisi pekerja dan sisi klien **terpisah total** — pekerja tidak pernah ditautkan ke portal klien dari dashboard:
 
-- **Sisi pekerja** (`AppLayout`): header nav akun (Proyek — rute aktif; Pendapatan/Pengaturan menyusul saat halamannya ada) + CTA + avatar, footer standar.
+- **Sisi pekerja** (`AppLayout`): header nav akun (Proyek / Pendapatan / Pengaturan) + CTA + avatar, footer standar.
 - **Sisi klien** (`ClientLayout`): header hanya logo + badge status, tanpa nav akun. Publik, tanpa login. Data portal diturunkan dari slug proyek (`getPortal`) — bukan objek demo terpisah.
 
-| Halaman               | Rute                  | Sisi    | Frame Figma | Status |
-| --------------------- | --------------------- | ------- | ----------- | ------ |
-| Dashboard pekerja     | `/`                   | pekerja | 01          | UI jadi (mock) |
-| Buat proyek & kunci   | `/proyek/baru`        | pekerja | 02          | UI jadi (mock) |
-| Bagikan portal        | `/proyek/:id/bagikan` | pekerja | 03          | UI jadi (mock) |
-| Edit proyek           | `/proyek/:id/edit`    | pekerja | 04a/b       | UI jadi (mock) |
-| Hapus proyek          | `/proyek/:id/hapus`   | pekerja | 05a/b       | UI jadi (mock) |
-| Invoice pekerja       | `/proyek/:id/invoice` | pekerja | 07          | UI jadi (mock) |
-| Portal klien publik   | `/p/:token`           | klien   | 03-klien    | UI jadi (mock) |
-| Checkout QRIS/VA      | `/p/:token/bayar`     | klien   | 04          | UI jadi (mock) |
-| Lunas + unduh + invoice | `/p/:token/sukses`  | klien   | 05–06       | UI jadi (mock) |
-| Overlay revisi        | `/p/:token/revisi`    | klien   | overlay     | UI jadi (mock) |
+| Halaman               | Rute                  | Sisi    | Frame Figma |
+| --------------------- | --------------------- | ------- | ----------- |
+| Dashboard pekerja     | `/`                   | pekerja | 01          |
+| Buat proyek & kunci   | `/proyek/baru`        | pekerja | 02          |
+| Bagikan portal        | `/proyek/:id/bagikan` | pekerja | 03          |
+| Edit proyek           | `/proyek/:id/edit`    | pekerja | 04a/b       |
+| Hapus proyek          | `/proyek/:id/hapus`   | pekerja | 05a/b       |
+| Invoice pekerja       | `/proyek/:id/invoice` | pekerja | 07          |
+| Portal klien publik   | `/p/:token`           | klien   | 03-klien    |
+| Checkout QRIS/VA      | `/p/:token/bayar`     | klien   | 04          |
+| Lunas + unduh + invoice | `/p/:token/sukses`  | klien   | 05–06       |
+| Overlay revisi        | `/p/:token/revisi`    | klien   | overlay     |
+
+Semua halaman sudah bisa dibuka; datanya masih mock (lihat `docs/PLAN.md`).
 
 ## Alur Inti
 
@@ -48,6 +50,17 @@ Sisi pekerja dan sisi klien **terpisah total** — pekerja tidak pernah ditautka
 4. Klien bayar via QRIS/VA (`/p/:token/bayar`) → webhook gateway memverifikasi.
 5. Lunas → auto-unlock file HD (signed URL) + invoice (`/p/:token/sukses`).
 
+## Peta Dokumen
+
+| File | Isi |
+| ---- | --- |
+| `docs/PRD.md` | produk: tujuan, segmen, fitur, rilis |
+| `docs/PLAN.md` | status per fase (satu-satunya sumber status) + keputusan alur |
+| `docs/DESIGN.md` | design system: token, tipografi, komponen, a11y |
+| `docs/HANDOFF.md` | posisi sesi terakhir + langkah berikutnya |
+| `.specify/memory/constitution.md` | aturan mengikat proyek |
+| `specs/<fitur>/` | spec-kit: spec, plan, tasks per fitur |
+
 ## Struktur
 
 ```
@@ -55,15 +68,14 @@ src/
   components/        # primitif UI (logo, button, badge, card, field, footer, layout, preview)
   pages/             # satu file per halaman/rute
   lib/utils.ts       # cn(), formatIDR(), currentMonthYear(), formatDateID(), invoiceNumber()
-  lib/mock.ts        # data mock (projects, getPortal) — ganti fetch API saat backend jalan
+  lib/mock.ts        # data mock (projects, getPortal) — ganti fetch API saat backend disambung
   types.ts           # tipe domain (Project, ProjectStatus)
   index.css          # design tokens (Tailwind v4 @theme)
-docs/
-  PRD.md         # product requirements: tujuan, segmen, fitur, rilis
-  PLAN.md        # roadmap fase + keputusan alur + cara lihat sisi klien
-  DESIGN.md      # design system: token, tipografi, layout, a11y
-  COMPONENTS.md  # referensi prop komponen
+docs/                # PRD, PLAN, DESIGN, HANDOFF
+specs/               # spesifikasi fitur (spec-kit)
 ```
+
+Backend terpisah: repo `github.com/satheoooo/kuncikarya-api` (Laravel Rust + PostgreSQL + R2 + Midtrans).
 
 ## Design Tokens (brand guideline Figma)
 
@@ -87,17 +99,12 @@ Konvensi: warna hanya lewat token (`bg-accent-lime`, `text-ink`), tanpa hex di k
 ## Stack
 
 - **Frontend**: React 19 + TypeScript + Tailwind CSS v4 + React Router (Vite).
-- **Backend (rencana)**: Laravel Rust + PostgreSQL, storage Cloudflare R2, payment Midtrans/Xendit.
+- **Backend**: Laravel Rust + PostgreSQL (Neon), storage Cloudflare R2, payment Midtrans Snap (QRIS/VA).
 - **Deploy**: Vercel (frontend, auto-detect Vite) — backend menyusul di Railway/Render.
 
-## Status & Berikutnya
+## Status
 
-- [x] Setup + design system sesuai Figma (15 frame)
-- [x] Komponen primitif + 10 halaman (data mock)
-- [ ] Backend Laravel Rust: auth pekerja, API proyek, upload R2
-- [ ] Auto-watermark server-side + signed URL
-- [ ] Integrasi payment + webhook (idempotency key)
-- [ ] Deploy Vercel + domain
+Status per fase ada di `docs/PLAN.md`. Posisi sesi terakhir + langkah berikutnya di `docs/HANDOFF.md`.
 
-Data semua halaman masih mock (lihat `src/lib/mock.ts`) — diganti fetch API saat backend jalan.
+Data semua halaman masih mock (`src/lib/mock.ts`) — diganti `fetch` API saat frontend disambung.
 Catat: `npx oxlint` menyisakan 1 warning fast-refresh pada `buttonClasses` (co-export helper di `button.tsx`) — DX saja, bukan error.
