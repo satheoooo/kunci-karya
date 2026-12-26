@@ -23,6 +23,7 @@ export function Field({ label, id, hint, emphasized, className, ...props }: Fiel
       </label>
       <input
         id={id}
+        name={id}
         className={cn(
           "w-full rounded-lg border border-border bg-canvas px-4 text-ink placeholder:text-ink/40 focus-visible:border-ink focus-visible:outline-none",
           emphasized ? "h-14 text-2xl font-bold" : "h-14 text-base",

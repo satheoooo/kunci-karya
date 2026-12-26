@@ -72,7 +72,10 @@ export default function ClientPortal() {
         {/* Preview + thumbnail */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-            <PreviewImage key={active} src={preview(active)} watermark={portal.watermark} className="aspect-[3/2] w-full" />
+            {preview(active) ? <PreviewImage key={`${token}-${active}`} src={preview(active)} watermark={portal.watermark} className="aspect-[3/2] w-full" /> :
+              <div className="px-6 py-10 text-sm text-muted" role="status">
+                {loaded?.token !== token ? "Memuat preview proyek…" : /\.(pdf|mp4)$/i.test(current) ? "Format file ini tidak memiliki preview gambar." : "Foto belum tersimpan di browser ini. Pemilik proyek dapat memasang foto asli melalui Edit proyek › Ganti file."}
+              </div>}
             <div className="flex min-h-12 items-center justify-between gap-3 border-t border-border bg-canvas px-4">
               <p title={current} className="min-w-0 truncate text-sm font-medium">{current}</p>
               {preview(active) && <button ref={zoomButton} type="button" className="min-h-11 shrink-0 text-sm font-semibold underline underline-offset-4" onClick={() => setZoom(true)}>Perbesar preview</button>}
@@ -96,7 +99,7 @@ export default function ClientPortal() {
                       (active === i ? "border-ink" : "border-border opacity-70 group-hover:opacity-100")
                     }
                   >
-                    <PreviewImage src={preview(i)} watermark={portal.watermark} className="aspect-[4/3] w-full" />
+                    {preview(i) ? <PreviewImage src={preview(i)} watermark={portal.watermark} className="aspect-[4/3] w-full" /> : <span className="block px-3 py-2 text-xs font-medium">File {i + 1}</span>}
                   </div>
                   <span className="mt-1.5 block truncate text-xs text-muted" title={f}>
                     {f}

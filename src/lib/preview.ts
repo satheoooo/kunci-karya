@@ -28,12 +28,9 @@ export function fileToThumbnail(file: File): Promise<string | null> {
   });
 }
 
-/** Simpan maksimal 6 thumbnail per proyek . */
-export const MAX_PREVIEWS = 6;
-
 export async function filesToPreviews(files: File[]): Promise<string[]> {
   const out: string[] = [];
-  for (const f of files.slice(0, MAX_PREVIEWS)) {
+  for (const f of files) {
     const t = await fileToThumbnail(f);
     out.push(t ?? "");
   }

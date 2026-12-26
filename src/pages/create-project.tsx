@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components/button";
 import { Field } from "../components/field";
 import { Panel } from "../components/card";
-import { addProject, savePreviews } from "../lib/mock";
+import { addProject } from "../lib/mock";
 import { feePercent } from "../lib/account";
 import { filesToPreviews } from "../lib/preview";
 import { useSettings } from "../lib/settings";
@@ -27,6 +27,16 @@ function LockIcon({ className = "size-4" }: { className?: string }) {
       <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />
     </svg>
   );
+}
+
+function SelectedPhoto({ file }: { file: File }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const source = URL.createObjectURL(file);
+    setUrl(source);
+    return () => URL.revokeObjectURL(source);
+  }, [file]);
+  return url && <img src={url} width={48} height={48} alt="" className="size-12 shrink-0 rounded-lg object-cover" />;
 }
 
 function formatBytes(n: number): string {
@@ -74,7 +84,7 @@ export default function CreateProject() {
     setBusy(true);
     try {
       const previews = await filesToPreviews(files);
-      const p = addProject({
+      const p = await addProject({
         watermark,
         fileNames: files.map(f => f.name),
         name: nama.trim(),
@@ -83,8 +93,7 @@ export default function CreateProject() {
         files: files.length,
         status: "terkunci",
         category: "Lainnya",
-      });
-      await savePreviews(p.slug, previews);
+      }, previews);
       navigate(`/proyek/${p.id}/bagikan`);
     } catch {
       setError("Preview gagal disiapkan. Coba buat portal sekali lagi.");
@@ -151,9 +160,9 @@ export default function CreateProject() {
               <ul className="divide-y divide-border rounded-card border border-border">
                 {files.map((f, i) => (
                   <li key={`${f.name}-${i}`} className="flex items-center gap-4 px-5 py-4">
-                    <span className="grid size-10 place-items-center rounded-lg bg-surface text-muted" aria-hidden="true">
+                    {f.type.startsWith("image/") ? <SelectedPhoto file={f} /> : <span className="grid size-10 place-items-center rounded-lg bg-surface text-muted" aria-hidden="true">
                       ▦
-                    </span>
+                    </span>}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{f.name}</p>
                       <p className="text-xs text-muted">{formatBytes(f.size)}</p>
@@ -175,7 +184,7 @@ export default function CreateProject() {
               </ul>
             </>
           ) : (
-            <p className="text-xs text-muted">Gambar dalam enam file pertama mendapat preview hingga 1920 piksel.</p>
+            <p className="text-xs text-muted">Preview gambar hingga 1920 piksel. PDF dan video ditampilkan sebagai nama file.</p>
           )}
 
           <div className="flex items-center justify-between gap-4 rounded-card border border-border p-5">
@@ -200,38 +209,38 @@ export default function CreateProject() {
         </section>
 
         {/* Kolom kanan: detail & pembayaran */}
-        <Panel className="flex flex-col gap-5 self-start">
+        <Panel className="flex flex-col gap-4 self-start">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <LockIcon /> Detail & pembayaran
           </h2>
           <Field
             id="nama"
             label="Nama proyek"
-            placeholder="mis. Foto Katalog — Koleksi Raya"
+            placeholder="Foto katalog Koleksi Raya"
+            required
             value={nama}
             onChange={(e) => setNama(e.target.value)}
           />
           <Field
             id="client"
             label="Nama klien"
-            placeholder="mis. Rina — Nara Studio"
+            placeholder="Nara Studio"
+            required
             value={client}
             onChange={(e) => setClient(e.target.value)}
           />
           <Field
             id="nominal"
-            label="Nominal Pelunasan"
-            emphasized
+            label="Sisa pelunasan (Rp)"
+            required
             inputMode="numeric"
-            placeholder="mis. 2.500.000"
-            value={nominal ? "Rp" + new Intl.NumberFormat("id-ID").format(price) : ""}
+            placeholder="0"
+            className="tabular-nums"
+            value={nominal ? new Intl.NumberFormat("id-ID").format(price) : ""}
             onChange={(e) => setNominal(e.target.value.replace(/\D/g, "").slice(0, 12))}
           />
           <hr className="border-border" />
-          <p className="flex items-start gap-2 text-xs text-muted">
-            <LockIcon className="mt-0.5 size-4 shrink-0" />
-            Pada demo lokal, buka tautan portal di browser yang sama untuk melihat preview.
-          </p>
+          <p aria-live="polite" className="text-sm text-muted">{!files.length ? "Pilih setidaknya satu file karya." : !nama.trim() ? "Isi nama proyek untuk melanjutkan." : !client.trim() ? "Isi nama klien untuk melanjutkan." : !price ? "Masukkan sisa pelunasan lebih dari Rp0." : "Portal lokal dapat dibuka di browser ini."}</p>
           <Button variant="ink" size="lg" className="w-full" type="submit" disabled={busy || !canSubmit}>
             {busy ? "Menyiapkan preview…" : "Buat tautan portal"}
           </Button>

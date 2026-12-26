@@ -66,7 +66,7 @@ function loadPreviews(): Record<string, string[]> {
   }
 }
 
-let previews: Record<string, string[]> = loadPreviews();
+let previews: Record<string, string[]> = {};
 
 export function getPreviews(slug: string): string[] {
   return previews[slug] ?? [];
@@ -77,29 +77,34 @@ function previewKey(slug: string) {
 }
 
 export async function loadProjectPreviews(slug: string) {
-  if (previews[slug]) return previews[slug];
   try {
+    if (localStorage.getItem(previewKey(slug)) === "local") {
+      previews[slug] = loadPreviews()[slug] ?? [];
+      return previews[slug];
+    }
     const cached = await (await caches.open(PREVIEW_KEY)).match(previewKey(slug));
     if (cached) previews[slug] = await cached.json();
   } catch {
     // Cache Storage bisa dibatasi oleh browser.
   }
-  return getPreviews(slug);
+  return previews[slug] ??= loadPreviews()[slug] ?? [];
 }
 
 export async function savePreviews(slug: string, thumbs: string[]) {
   if (!thumbs.length) return;
-  previews = { ...previews, [slug]: thumbs };
   try {
     const cache = await caches.open(PREVIEW_KEY);
     await cache.put(previewKey(slug), new Response(JSON.stringify(thumbs)));
+    localStorage.removeItem(previewKey(slug));
   } catch {
     try {
       localStorage.setItem(PREVIEW_KEY, JSON.stringify({ ...loadPreviews(), [slug]: thumbs }));
+      localStorage.setItem(previewKey(slug), "local");
     } catch {
-      // Penyimpanan browser penuh atau dibatasi. Preview masih tersedia di memori.
+      throw new Error("Penyimpanan preview penuh atau tidak tersedia.");
     }
   }
+  previews = { ...previews, [slug]: thumbs };
 }
 
 export function getProject(id: string): Project | undefined {
@@ -124,8 +129,10 @@ function nextId(): string {
 }
 
 /** Tambah proyek baru (dari form Buat Proyek) → dashboard ikut bertambah. */
-export function addProject(input: Omit<Project, "id" | "slug">): Project {
-  const p: Project = { ...input, id: nextId(), slug: `${slugify(input.name)}-${nextId().replace("p", "")}` };
+export async function addProject(input: Omit<Project, "id" | "slug">, thumbs: string[]): Promise<Project> {
+  const slug = `${slugify(input.name)}-${crypto.randomUUID()}`;
+  await savePreviews(slug, thumbs);
+  const p: Project = { ...input, id: nextId(), slug };
   projects = [p, ...projects];
   emit();
   return p;

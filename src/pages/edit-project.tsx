@@ -4,7 +4,7 @@ import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Field } from "../components/field";
 import { getFileNames, getProject, loadProjectPreviews, savePreviews, statusLabel, updateProject } from "../lib/mock";
-import { filesToPreviews, MAX_PREVIEWS } from "../lib/preview";
+import { fileToThumbnail, filesToPreviews } from "../lib/preview";
 
 function formatBytes(n: number): string {
   if (n >= 1_048_576) return `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`;
@@ -21,6 +21,9 @@ export default function EditProject() {
   // ponytail: file existing mock — nanti dari API. Hapus di sini hanya state lokal.
   const [existing, setExisting] = useState(() => project ? getFileNames(project.slug, project.files).map((name, index) => ({ name, index })) : []);
   const [added, setAdded] = useState<File[]>([]);
+  const [replacements, setReplacements] = useState<Record<number, File>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   if (!project) {
     return (
@@ -60,21 +63,34 @@ export default function EditProject() {
         className="flex flex-col gap-6"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
+          setBusy(true);
+          setError("");
+          try {
           const fd = new FormData(e.currentTarget);
           const nominal = String(fd.get("nominal") ?? "").replace(/\D/g, "");
           const price = Number(nominal || project.price);
           const previous = await loadProjectPreviews(project.slug);
-          const kept = existing.slice(0, MAX_PREVIEWS).map(f => previous[f.index] ?? "");
-          const extra = await filesToPreviews(added.slice(0, MAX_PREVIEWS - kept.length));
+          const kept: string[] = [];
+          for (const f of existing) {
+            const replacement = replacements[f.index];
+            kept.push(replacement ? await fileToThumbnail(replacement) ?? "" : previous[f.index] ?? "");
+          }
+          const extra = await filesToPreviews(added);
           await savePreviews(project.slug, [...kept, ...extra]);
           updateProject(project.id, {
             name: String(fd.get("nama") ?? project.name).trim() || project.name,
             client: String(fd.get("client") ?? project.client).trim() || project.client,
             price: price > 0 ? price : project.price,
             files: total,
-            fileNames: [...existing.map(f => f.name), ...added.map(f => f.name)],
+            fileNames: [...existing.map(f => replacements[f.index]?.name ?? f.name), ...added.map(f => f.name)],
           });
           navigate(`/proyek/${id}/bagikan`);
+          } catch {
+            setError("File belum tersimpan. Periksa ruang penyimpanan browser lalu coba lagi.");
+          } finally {
+            setBusy(false);
+          }
         }}
       >
         <Field id="nama" label="Nama Proyek" defaultValue={project.name} />
@@ -118,8 +134,14 @@ export default function EditProject() {
                     ▦
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{f.name}</p>
-                    <p className="text-xs text-muted">tersimpan</p>
+                    <p className="truncate text-sm font-semibold">{replacements[f.index]?.name ?? f.name}</p>
+                    <label className="inline-flex min-h-11 cursor-pointer items-center text-sm underline focus-within:outline-2">
+                      Ganti file
+                      <input type="file" className="sr-only" accept="image/jpeg,image/png,application/pdf,video/mp4" aria-label={`Ganti ${f.name}`} onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) setReplacements(prev => ({ ...prev, [f.index]: file }));
+                      }} />
+                    </label>
                   </div>
                   <button
                     type="button"
@@ -163,11 +185,12 @@ export default function EditProject() {
         </p>
 
         <div className="flex justify-end gap-3">
+          {error && <p role="alert">{error}</p>}
           <Button variant="outline" onClick={() => navigate("/")}>
             Batal
           </Button>
-          <Button variant="ink" type="submit" disabled={total === 0}>
-            Simpan Perubahan
+          <Button variant="ink" type="submit" disabled={busy || total === 0}>
+            {busy ? "Menyimpan…" : "Simpan perubahan"}
           </Button>
         </div>
       </form>
