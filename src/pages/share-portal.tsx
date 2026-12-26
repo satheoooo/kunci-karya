@@ -3,11 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Card, Panel } from "../components/card";
-import { getProject } from "../lib/mock";
+import { getFileNames, getProject } from "../lib/mock";
 import { formatIDR, portalUrl } from "../lib/utils";
 
 const steps = [
-  { n: "01", title: "Client melihat preview", body: "Karya tampil dengan watermark." },
+  { n: "01", title: "Klien melihat preview", body: "Klien dapat memeriksa gambar di portal." },
   { n: "02", title: "Client melakukan pelunasan", body: "" }, // body diisi formatIDR(price)
   { n: "03", title: "File HD terbuka otomatis", body: "Client bisa mengunduh file asli." },
 ];
@@ -16,6 +16,7 @@ const steps = [
 export default function SharePortal() {
   const { id = "p1" } = useParams();
   const [copied, setCopied] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
   const project = getProject(id);
   if (!project) {
     return (
@@ -31,7 +32,7 @@ export default function SharePortal() {
   const { name, client, price, slug, files } = project;
   const url = portalUrl(slug);
   // ponytail: nama file digenerate dari slug — ganti dari API saat backend jalan.
-  const fileNames = Array.from({ length: files }, (_, i) => `${slug}-${String(i + 1).padStart(2, "0")}.jpg`);
+  const fileNames = getFileNames(slug, files);
   const stepsData = steps.map((s) =>
     s.n === "02" ? { ...s, body: `Bayar ${formatIDR(price)} via QRIS / VA.` } : s,
   );
@@ -55,7 +56,6 @@ export default function SharePortal() {
     ].join("\n");
   const message = build((s) => `*${s}*`); // WhatsApp markdown
   // Pesan bisa diedit pekerja sebelum dikirim; default = template di atas.
-  const [draft, setDraft] = useState<string | null>(null);
   const waText = draft ?? message;
 
   async function copy() {
@@ -171,8 +171,8 @@ export default function SharePortal() {
           <hr className="border-border" />
           <p className="text-sm font-semibold">{fileNames.length} file HD terlindungi</p>
           <ul className="flex flex-col gap-2 text-sm">
-            {fileNames.map((f) => (
-              <li key={f} className="flex items-center gap-2">
+            {fileNames.map((f, i) => (
+              <li key={`${i}-${f}`} className="flex items-center gap-2">
                 <span className="shrink-0 text-muted" aria-hidden="true">
                   <FileIcon />
                 </span>

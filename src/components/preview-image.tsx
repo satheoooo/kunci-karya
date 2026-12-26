@@ -4,32 +4,31 @@ import { useSettings } from "../lib/settings";
 interface PreviewImageProps {
   /** Gambar asli (thumbnail file pekerja). Tanpa ini: gambar picsum dari seed. */
   src?: string;
-  /** Seed gambar random (picsum) — satu seed = satu gambar tetap. */
-  seed?: string;
   className?: string;
-  /** Klik gambar → panggil (mis. buka fullscreen). Tanpa ini klik tak berbuat apa-apa. */
-  onZoom?: () => void;
+  watermark?: boolean;
 }
 
 const LOGO = "/logo-header.svg";
 
 /**
  * Preview klien: gambar picsum di-composite dengan watermark logo KunciKarya
- * lewat canvas → hasil dataURL JPEG resolusi diturunkan (900×600, q 0.72).
+ * lewat canvas → hasil dataURL JPEG sesuai dimensi preview.
  * Opacity & on/off watermark mengikuti pengaturan pekerja (src/lib/settings).
  * "Save image as" menyimpan file yang SUDAH ber-watermark; klik kanan & drag
  * diblokir. ponytail: proteksi level UX, bukan DRM — saat backend jalan,
  * pindahkan komposit ke server (signed URL ber-watermark) supaya file asli
  * tidak pernah dikirim ke browser.
  */
-export function PreviewImage({ src, seed = "karya", className = "", onZoom }: PreviewImageProps) {
-  const { watermarkEnabled, watermarkOpacity } = useSettings();
+export function PreviewImage({ src, className = "", watermark }: PreviewImageProps) {
+  const settings = useSettings();
+  const watermarkEnabled = watermark ?? settings.watermarkEnabled;
+  const { watermarkOpacity } = settings;
   const [state, setState] = useState<{ src: string; wm: boolean; w?: number; h?: number }>({ src: "", wm: false });
 
   useEffect(() => {
     let alive = true;
-    const fallback = `https://picsum.photos/seed/${encodeURIComponent(seed)}/900/600`;
-    const source = src || fallback;
+    if (!src) return;
+    const source = src;
     const base = new Image();
     base.crossOrigin = "anonymous";
     const logo = new Image();
@@ -49,7 +48,7 @@ export function PreviewImage({ src, seed = "karya", className = "", onZoom }: Pr
         ctx.drawImage(base, 0, 0, w, h);
         if (watermarkEnabled) {
           // Skala watermark relatif ukuran gambar, bukan angka mati.
-          const lw = w * 0.18;
+          const lw = Math.max(w, h * 0.5) * 0.18;
           const lh = lw * (34 / 149); // rasio aset logo 149×34
           const stepX = lw * 1.45;
           const stepY = lh * 3;
@@ -65,7 +64,7 @@ export function PreviewImage({ src, seed = "karya", className = "", onZoom }: Pr
           }
           ctx.restore();
         }
-        setState({ src: c.toDataURL("image/jpeg", 0.72), wm: true, w, h });
+        setState({ src: c.toDataURL("image/jpeg", 0.94), wm: true, w, h });
       } catch {
         setState({ src: source, wm: false }); // canvas gagal (CORS) → polos + overlay CSS
       }
@@ -83,20 +82,20 @@ export function PreviewImage({ src, seed = "karya", className = "", onZoom }: Pr
       if (alive) setState({ src: source, wm: false });
     };
     base.src = source;
+    logo.onerror = () => { if (alive) setState({ src: source, wm: false }); };
     logo.src = LOGO;
     return () => {
       alive = false;
     };
-  }, [seed, src, watermarkEnabled, watermarkOpacity]);
+  }, [src, watermarkEnabled, watermarkOpacity]);
 
   return (
     <div
       className={`relative overflow-hidden bg-surface ${className}`}
       onContextMenu={(e) => e.preventDefault()}
-      onClick={onZoom}
-      style={onZoom ? { cursor: "zoom-in" } : undefined}
     >
-      {state.src && (
+      {(!src || !state.src) && <span className="grid h-full w-full place-items-center px-3 text-center text-xs text-muted">{src ? "Memuat preview…" : "Preview tidak tersedia"}</span>}
+      {src && state.src && (
         // object-contain: gambar utuh sesuai rasio asli, sisa ruang kotak dibiarkan kosong.
         <img
           src={state.src}
@@ -105,7 +104,7 @@ export function PreviewImage({ src, seed = "karya", className = "", onZoom }: Pr
           className="h-full w-full object-contain"
         />
       )}
-      {!state.wm && state.src && watermarkEnabled && (
+      {src && !state.wm && state.src && watermarkEnabled && (
         <img
           src={LOGO}
           alt=""

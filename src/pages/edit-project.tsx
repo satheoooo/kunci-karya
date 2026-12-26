@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button, buttonClasses } from "../components/button";
 import { Field } from "../components/field";
-import { getProject, statusLabel, updateProject } from "../lib/mock";
+import { getFileNames, getProject, loadProjectPreviews, savePreviews, statusLabel, updateProject } from "../lib/mock";
+import { filesToPreviews, MAX_PREVIEWS } from "../lib/preview";
 
 function formatBytes(n: number): string {
   if (n >= 1_048_576) return `${(n / 1_048_576).toFixed(1).replace(".", ",")} MB`;
@@ -18,7 +19,7 @@ export default function EditProject() {
   const project = getProject(id);
 
   // ponytail: file existing mock — nanti dari API. Hapus di sini hanya state lokal.
-  const [existing, setExisting] = useState(["Koleksi-Raya_01.jpg", "Koleksi-Raya_02.jpg", "Katalog-Raya_Final.pdf"]);
+  const [existing, setExisting] = useState(() => project ? getFileNames(project.slug, project.files).map((name, index) => ({ name, index })) : []);
   const [added, setAdded] = useState<File[]>([]);
 
   if (!project) {
@@ -57,16 +58,21 @@ export default function EditProject() {
 
       <form
         className="flex flex-col gap-6"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
           const nominal = String(fd.get("nominal") ?? "").replace(/\D/g, "");
           const price = Number(nominal || project.price);
+          const previous = await loadProjectPreviews(project.slug);
+          const kept = existing.slice(0, MAX_PREVIEWS).map(f => previous[f.index] ?? "");
+          const extra = await filesToPreviews(added.slice(0, MAX_PREVIEWS - kept.length));
+          await savePreviews(project.slug, [...kept, ...extra]);
           updateProject(project.id, {
             name: String(fd.get("nama") ?? project.name).trim() || project.name,
             client: String(fd.get("client") ?? project.client).trim() || project.client,
             price: price > 0 ? price : project.price,
             files: total,
+            fileNames: [...existing.map(f => f.name), ...added.map(f => f.name)],
           });
           navigate(`/proyek/${id}/bagikan`);
         }}
@@ -107,18 +113,18 @@ export default function EditProject() {
           {total > 0 ? (
             <ul className="divide-y divide-border rounded-card border border-border">
               {existing.map((f) => (
-                <li key={f} className="flex items-center gap-4 px-5 py-4">
+                <li key={f.index} className="flex items-center gap-4 px-5 py-4">
                   <span className="grid size-10 place-items-center rounded-lg bg-surface text-muted" aria-hidden="true">
                     ▦
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{f}</p>
+                    <p className="truncate text-sm font-semibold">{f.name}</p>
                     <p className="text-xs text-muted">tersimpan</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setExisting((prev) => prev.filter((x) => x !== f))}
-                    aria-label={`Hapus ${f}`}
+                    aria-label={`Hapus ${f.name}`}
                     className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-ink"
                   >
                     ×

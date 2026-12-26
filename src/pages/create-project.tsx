@@ -6,6 +6,7 @@ import { Panel } from "../components/card";
 import { addProject, savePreviews } from "../lib/mock";
 import { feePercent } from "../lib/account";
 import { filesToPreviews } from "../lib/preview";
+import { useSettings } from "../lib/settings";
 
 /** Langkah pekerja: 01 unggah & atur → 02 bagikan portal. */
 function Steps({ active }: { active: 1 | 2 }) {
@@ -39,7 +40,10 @@ export default function CreateProject() {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [watermark, setWatermark] = useState(true);
+  const settings = useSettings();
+  const [watermark, setWatermark] = useState(settings.watermarkEnabled);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [nama, setNama] = useState("");
   const [client, setClient] = useState("");
   const [nominal, setNominal] = useState(""); // digit mentah — tampil diformat Rp
@@ -51,7 +55,9 @@ export default function CreateProject() {
     // Snapshot sinkron: FileList live — input.value di-clear setelah ini, jadi
     // updater React (deferred) harus pakai salinan, bukan FileList aslinya.
     const copies = Array.from(list);
-    setFiles((prev) => [...prev, ...copies]);
+    const accepted = copies.filter(f => /\.(jpe?g|png|pdf|mp4)$/i.test(f.name) && f.size <= 2_000_000_000);
+    setError(accepted.length === copies.length ? "" : "Sebagian file tidak ditambahkan. Pilih JPG, PNG, PDF, atau MP4 hingga 2 GB per file.");
+    setFiles((prev) => [...prev, ...accepted]);
   }
 
   function removeFile(index: number) {
@@ -60,21 +66,31 @@ export default function CreateProject() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSubmit) {
+    if (busy || !canSubmit) {
       if (!files.length) inputRef.current?.focus();
       return;
     }
     // ponytail: belum upload ke R2 — file hanya nama + thumbnail preview; kirim ke API saat backend jalan.
-    const p = addProject({
-      name: nama.trim(),
-      client: client.trim(),
-      price,
-      files: files.length,
-      status: "terkunci",
-      category: "Lainnya",
-    });
-    savePreviews(p.slug, await filesToPreviews(files));
-    navigate(`/proyek/${p.id}/bagikan`);
+    setBusy(true);
+    try {
+      const previews = await filesToPreviews(files);
+      const p = addProject({
+        watermark,
+        fileNames: files.map(f => f.name),
+        name: nama.trim(),
+        client: client.trim(),
+        price,
+        files: files.length,
+        status: "terkunci",
+        category: "Lainnya",
+      });
+      await savePreviews(p.slug, previews);
+      navigate(`/proyek/${p.id}/bagikan`);
+    } catch {
+      setError("Preview gagal disiapkan. Coba buat portal sekali lagi.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -84,10 +100,9 @@ export default function CreateProject() {
       </div>
 
       <div className="flex flex-col gap-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PROYEK BARU / 01</p>
-        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Karya selesai Saatnya mengunci.</h1>
+        <h1 className="text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">Buat portal proyek</h1>
         <p className="max-w-[640px] text-[15px] text-muted">
-          Bagian preview dengan tenang. File HD hanya terbuka setelah pelunasan.
+          Pilih file karya dan tentukan nominal pelunasan untuk klien.
         </p>
       </div>
 
@@ -98,7 +113,9 @@ export default function CreateProject() {
 
           <label
             htmlFor="file"
-            className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-card border border-dashed border-border bg-canvas px-6 py-16 text-center transition-colors hover:bg-surface"
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => { e.preventDefault(); if (!busy) addFiles(e.dataTransfer.files); }}
+            className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-card border border-dashed border-muted bg-surface px-6 py-10 text-center focus-within:outline-2 hover:border-ink sm:py-14"
           >
             <svg className="size-8 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
               <path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" strokeLinejoin="round" />
@@ -114,6 +131,7 @@ export default function CreateProject() {
               id="file"
               type="file"
               multiple
+              disabled={busy}
               accept="image/jpeg,image/png,application/pdf,video/mp4"
               className="sr-only"
               onChange={(e) => {
@@ -123,11 +141,11 @@ export default function CreateProject() {
             />
           </label>
 
+          {error && <p role="alert" className="text-sm font-medium text-status-locked-ink">{error}</p>}
           {files.length > 0 ? (
             <>
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold">{files.length} file diunggah</span>
-                <span className="text-status-paid-ink">Semua tersimpan</span>
+                <span className="font-semibold">{files.length} file dipilih</span>
               </div>
 
               <ul className="divide-y divide-border rounded-card border border-border">
@@ -146,6 +164,7 @@ export default function CreateProject() {
                     <button
                       type="button"
                       onClick={() => removeFile(i)}
+                      disabled={busy}
                       aria-label={`Hapus ${f.name}`}
                       className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:text-ink"
                     >
@@ -156,12 +175,12 @@ export default function CreateProject() {
               </ul>
             </>
           ) : (
-            <p className="text-xs text-muted">Belum ada file — daftar muncul setelah kamu memilih file.</p>
+            <p className="text-xs text-muted">Gambar dalam enam file pertama mendapat preview hingga 1920 piksel.</p>
           )}
 
           <div className="flex items-center justify-between gap-4 rounded-card border border-border p-5">
             <div>
-              <p className="text-sm font-semibold">Aktifkan Auto-Watermark untuk Preview</p>
+              <p className="text-sm font-semibold">Watermark pada preview</p>
               <p className="text-xs text-muted">File asli tetap utuh, preview lebih terlindungi.</p>
             </div>
             <button
@@ -171,7 +190,7 @@ export default function CreateProject() {
               aria-label="Auto-Watermark"
               onClick={() => setWatermark((w) => !w)}
               className={
-                "flex h-7 w-12 items-center rounded-pill p-1 transition-colors " +
+                "flex h-11 w-14 shrink-0 items-center rounded-pill border-[8px] border-transparent bg-clip-padding p-1 transition-colors " +
                 (watermark ? "justify-end bg-accent-lime" : "justify-start bg-border")
               }
             >
@@ -187,14 +206,14 @@ export default function CreateProject() {
           </h2>
           <Field
             id="nama"
-            label="Nama Projek"
+            label="Nama proyek"
             placeholder="mis. Foto Katalog — Koleksi Raya"
             value={nama}
             onChange={(e) => setNama(e.target.value)}
           />
           <Field
             id="client"
-            label="Nama Client"
+            label="Nama klien"
             placeholder="mis. Rina — Nara Studio"
             value={client}
             onChange={(e) => setClient(e.target.value)}
@@ -211,10 +230,10 @@ export default function CreateProject() {
           <hr className="border-border" />
           <p className="flex items-start gap-2 text-xs text-muted">
             <LockIcon className="mt-0.5 size-4 shrink-0" />
-            File HD tersimpan di storage privat dan otomatis terbuka setelah client membayar via QRIS / VA.
+            Pada demo lokal, buka tautan portal di browser yang sama untuk melihat preview.
           </p>
-          <Button variant="ink" size="lg" className="w-full" type="submit" disabled={!canSubmit}>
-            Kunci File & Buat Link Portal
+          <Button variant="ink" size="lg" className="w-full" type="submit" disabled={busy || !canSubmit}>
+            {busy ? "Menyiapkan preview…" : "Buat tautan portal"}
           </Button>
           <p className="text-center text-[11px] text-muted">
             {feePercent === 0 ? "Tanpa potongan platform untuk paket Pro." : `Potongan platform ${feePercent}% saat pelunasan.`}

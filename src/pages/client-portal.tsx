@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
-import { getFileSize, getPortal, getPreviews } from "../lib/mock";
+import { getFileSize, getPortal, getPreviews, loadProjectPreviews } from "../lib/mock";
 import { useSettings } from "../lib/settings";
 import { formatBytes, formatIDR } from "../lib/utils";
 
@@ -13,17 +13,28 @@ export default function ClientPortal() {
   const portal = getPortal(token);
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
-  const stripRef = useRef<HTMLDivElement>(null);
-  const scrollStrip = (dir: 1 | -1) => stripRef.current?.scrollBy({ left: dir * 352, behavior: "smooth" });
+  const dialog = useRef<HTMLDialogElement>(null);
+  const zoomButton = useRef<HTMLButtonElement>(null);
+
+  const [loaded, setLoaded] = useState<{ token: string; images: string[] }>();
+  useEffect(() => {
+    let active = true;
+    loadProjectPreviews(token).then(images => {
+      if (active) setLoaded({ token, images });
+    });
+    return () => { active = false; };
+  }, [token]);
 
   // Modal fullscreen: Esc menutup, kunci scroll halaman di belakang.
   useEffect(() => {
     if (!zoom) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setZoom(false);
-    document.addEventListener("keydown", onKey);
+    const modal = dialog.current;
+    const trigger = zoomButton.current;
+    modal?.showModal();
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", onKey);
+      modal?.close();
+      trigger?.focus();
       document.body.style.overflow = "";
     };
   }, [zoom]);
@@ -42,7 +53,7 @@ export default function ClientPortal() {
 
   const { files } = portal;
   // Thumbnail dari file yang diunggah pekerja; file non-gambar jatuh ke picsum.
-  const thumbs = getPreviews(portal.slug);
+  const thumbs = loaded?.token === token ? loaded.images : getPreviews(token);
   const preview = (i: number) => thumbs[i] ?? undefined;
   // Index diklem: daftar file bisa menyusut (mis. setelah edit proyek).
   const current = files[Math.min(active, Math.max(files.length - 1, 0))] ?? "—";
@@ -51,11 +62,9 @@ export default function ClientPortal() {
     <div className="flex flex-col gap-8">
       {/* Judul */}
       <div className="flex flex-col gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PORTAL PRIVAT · TANPA AKUN</p>
-        <h1 className="max-w-[820px] text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">{portal.name}</h1>
+        <h1 className="max-w-[820px] break-words text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">{portal.name}</h1>
         <p className="text-[15px] text-muted">
-          Karya dari <strong className="font-semibold text-ink">{workerName}</strong> · preview ter-watermark, file
-          HD terbuka setelah pelunasan.
+          Karya dari <strong className="font-semibold text-ink">{workerName}</strong>
         </p>
       </div>
 
@@ -63,27 +72,18 @@ export default function ClientPortal() {
         {/* Preview + thumbnail */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-            <PreviewImage src={preview(active)} seed={`karya-${active}`} className="aspect-[3/2] w-full" onZoom={() => setZoom(true)} />
-            <span className="absolute left-4 top-4">
-              <Badge tone="locked">File HD Terkunci</Badge>
-            </span>
-            {/* Nama file aktif — biar client tahu harus nyebut apa saat revisi */}
-            <p
-              title={current}
-              className="absolute right-4 top-4 max-w-[45%] truncate rounded-pill bg-canvas/90 px-3 py-1.5 text-[11px] font-semibold"
-            >
-              {current}
-            </p>
-            <p className="absolute bottom-4 right-4 rounded-pill bg-canvas/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em]">
-              PREVIEW · BUKAN FILE ASLI
-            </p>
+            <PreviewImage key={active} src={preview(active)} watermark={portal.watermark} className="aspect-[3/2] w-full" />
+            <div className="flex min-h-12 items-center justify-between gap-3 border-t border-border bg-canvas px-4">
+              <p title={current} className="min-w-0 truncate text-sm font-medium">{current}</p>
+              {preview(active) && <button ref={zoomButton} type="button" className="min-h-11 shrink-0 text-sm font-semibold underline underline-offset-4" onClick={() => setZoom(true)}>Perbesar preview</button>}
+            </div>
           </div>
           {/* Strip thumbnail: geser horizontal, semua file bisa dipreview */}
           <div className="relative">
-            <div ref={stripRef} className="flex snap-x gap-4 overflow-x-auto pb-1 [scrollbar-width:thin]">
+            <div className="flex snap-x gap-3 overflow-x-auto p-1 [scrollbar-width:thin]">
               {files.map((f, i) => (
                 <button
-                  key={f}
+                  key={`${i}-${f}`}
                   type="button"
                   onClick={() => setActive(i)}
                   aria-pressed={active === i}
@@ -96,7 +96,7 @@ export default function ClientPortal() {
                       (active === i ? "border-ink" : "border-border opacity-70 group-hover:opacity-100")
                     }
                   >
-                    <PreviewImage src={preview(i)} seed={`karya-${i}`} className="aspect-[4/3] w-full" />
+                    <PreviewImage src={preview(i)} watermark={portal.watermark} className="aspect-[4/3] w-full" />
                   </div>
                   <span className="mt-1.5 block truncate text-xs text-muted" title={f}>
                     {f}
@@ -105,22 +105,6 @@ export default function ClientPortal() {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              aria-label="Geser ke kiri"
-              onClick={() => scrollStrip(-1)}
-              className="absolute -left-3 top-[calc(50%-22px)] grid size-11 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              aria-label="Geser ke kanan"
-              onClick={() => scrollStrip(1)}
-              className="absolute -right-3 top-[calc(50%-22px)] grid size-11 place-items-center rounded-full border border-border bg-canvas text-muted shadow-sm hover:text-ink"
-            >
-              ›
-            </button>
           </div>
         </div>
 
@@ -139,7 +123,7 @@ export default function ClientPortal() {
           <hr className="border-border" />
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1 text-sm [scrollbar-width:thin]">
             {files.map((f, i) => (
-              <li key={f} className="flex items-center justify-between gap-3">
+              <li key={`${i}-${f}`} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate" title={f}>
                   {f}
                 </span>
@@ -162,11 +146,11 @@ export default function ClientPortal() {
       </div>
 
       {zoom && (
-        <div
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialog}
+          onCancel={() => setZoom(false)}
           aria-label={`Preview penuh ${current}`}
-          className="fixed inset-0 z-50 flex flex-col bg-ink/95 p-4 sm:p-8"
+          className="fixed inset-0 flex h-dvh max-h-none w-screen max-w-none flex-col bg-ink p-4 sm:p-8"
           onClick={() => setZoom(false)}
         >
           <div className="flex items-center justify-between gap-4 text-canvas">
@@ -185,14 +169,14 @@ export default function ClientPortal() {
           <div className="mt-4 min-h-0 flex-1 overflow-auto" onClick={(e) => e.stopPropagation()}>
             <PreviewImage
               src={preview(active)}
-              seed={`karya-${active}`}
+              watermark={portal.watermark}
               className="mx-auto h-full w-full rounded-card"
             />
           </div>
           <p className="mt-3 text-center text-[11px] text-canvas/70">
-            Preview ber-watermark · Esc untuk menutup · bukan file asli
+            Tekan Esc untuk menutup preview
           </p>
-        </div>
+        </dialog>
       )}
     </div>
   );

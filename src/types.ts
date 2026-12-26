@@ -3,6 +3,8 @@ export type ProjectStatus = "terkunci" | "lunas";
 
 /** Satu baris proyek pada dashboard (mock; nanti dari API). */
 export interface Project {
+  fileNames?: string[];
+  watermark?: boolean;
   id: string;
   name: string;
   category: string;
@@ -17,6 +19,7 @@ export interface Project {
 
 /** Data yang dibutuhkan portal klien (diturunkan dari proyek atau demo). */
 export interface PortalInfo {
+  watermark?: boolean;
   slug: string;
   name: string;
   worker: string;

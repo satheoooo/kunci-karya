@@ -72,13 +72,33 @@ export function getPreviews(slug: string): string[] {
   return previews[slug] ?? [];
 }
 
-export function savePreviews(slug: string, thumbs: string[]) {
+function previewKey(slug: string) {
+  return `/__kk_previews/${encodeURIComponent(slug)}`;
+}
+
+export async function loadProjectPreviews(slug: string) {
+  if (previews[slug]) return previews[slug];
+  try {
+    const cached = await (await caches.open(PREVIEW_KEY)).match(previewKey(slug));
+    if (cached) previews[slug] = await cached.json();
+  } catch {
+    // Cache Storage bisa dibatasi oleh browser.
+  }
+  return getPreviews(slug);
+}
+
+export async function savePreviews(slug: string, thumbs: string[]) {
   if (!thumbs.length) return;
   previews = { ...previews, [slug]: thumbs };
   try {
-    localStorage.setItem(PREVIEW_KEY, JSON.stringify(previews));
+    const cache = await caches.open(PREVIEW_KEY);
+    await cache.put(previewKey(slug), new Response(JSON.stringify(thumbs)));
   } catch {
-    // Kuota penuh — preview dilewati, portal tetap jalan.
+    try {
+      localStorage.setItem(PREVIEW_KEY, JSON.stringify({ ...loadPreviews(), [slug]: thumbs }));
+    } catch {
+      // Penyimpanan browser penuh atau dibatasi. Preview masih tersedia di memori.
+    }
   }
 }
 
@@ -143,7 +163,7 @@ function fileNames(slug: string, count: number): string[] {
 }
 
 export function getFileNames(slug: string, count: number): string[] {
-  return fileNames(slug, count);
+  return projects.find(p => p.slug === slug)?.fileNames ?? fileNames(slug, count);
 }
 
 /** Ukuran byte satu file: dari panjang dataURL preview yang tersimpan (nyata). */
@@ -168,11 +188,12 @@ export function getPortal(slug: string): PortalInfo | undefined {
   if (!p) return undefined;
   return {
     slug: p.slug,
+    watermark: p.watermark,
     name: p.name,
     worker: workerName,
     client: p.client,
     price: p.price,
-    files: fileNames(p.slug, p.files),
+    files: getFileNames(p.slug, p.files),
     paid: p.status === "lunas",
   };
 }

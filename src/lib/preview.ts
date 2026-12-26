@@ -1,9 +1,4 @@
-/**
- * Thumbnail preview dari file yang dipilih pekerja.
- * ponytail: gambar dikecilkan (480×320, q0.6) karena localStorage cuma ~5MB
- * dan file asli belum diunggah ke R2. Saat backend jalan, preview dibuat
- * server-side dari file HD ber-watermark (signed URL).
- */
+/** Preview lokal dengan sisi terpanjang maksimal 1920 piksel. */
 export function fileToThumbnail(file: File): Promise<string | null> {
   if (!file.type.startsWith("image/")) return Promise.resolve(null);
   return new Promise((resolve) => {
@@ -12,13 +7,13 @@ export function fileToThumbnail(file: File): Promise<string | null> {
     img.onload = () => {
       try {
         const c = document.createElement("canvas");
-        const scale = Math.min(480 / img.width, 320 / img.height, 1);
-        c.width = Math.round(img.width * scale);
-        c.height = Math.round(img.height * scale);
+        const scale = Math.min(1920 / Math.max(img.width, img.height), 1);
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
         const ctx = c.getContext("2d");
         if (!ctx) throw new Error("no 2d");
         ctx.drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL("image/jpeg", 0.6));
+        resolve(c.toDataURL("image/jpeg", 0.94));
       } catch {
         resolve(null);
       } finally {
@@ -33,14 +28,14 @@ export function fileToThumbnail(file: File): Promise<string | null> {
   });
 }
 
-/** Simpan maksimal 6 thumbnail per proyek supaya kuota localStorage aman. */
+/** Simpan maksimal 6 thumbnail per proyek . */
 export const MAX_PREVIEWS = 6;
 
 export async function filesToPreviews(files: File[]): Promise<string[]> {
   const out: string[] = [];
   for (const f of files.slice(0, MAX_PREVIEWS)) {
     const t = await fileToThumbnail(f);
-    if (t) out.push(t);
+    out.push(t ?? "");
   }
   return out;
 }
