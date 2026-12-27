@@ -1,110 +1,88 @@
 # KunciKarya
 
-Client Portal & Payment Lock — micro-SaaS serah terima file untuk pekerja kreatif Indonesia. File HD tetap terkunci sampai klien melunasi via QRIS/Virtual Account, lalu terbuka otomatis beserta invoice lunas.
+**A client portal and payment-lock frontend prototype for independent creatives in Indonesia.**
 
-> "WeTransfer dengan gembok pembayaran."
+KunciKarya explores a simpler file-handoff workflow for designers, photographers, and small creative studios. A freelancer creates a project, shares a watermarked preview, and lets a client review the work and explore the payment-to-delivery journey from a single link.
 
-## Quickstart
+**[Hosted prototype ↗](https://kunci-karya.vercel.app/)** · **[Client portal demo ↗](https://kunci-karya.vercel.app/p/koleksi-raya)** · [Design case study ↗](https://portofolio.satriolehandika.workers.dev/#case-study/kunci-karya)
 
-```bash
-npm install
-npm run dev        # buka http://localhost:5173
-```
+> **Prototype, not a production payment service.** Payments, invoices, and file unlocking in this frontend are simulated using mock data and browser storage. Do not transfer real money or upload confidential files while exploring the demo. A backend integration and deployment are separate future work; see [the project plan](docs/PLAN.md).
 
-## Scripts
+## Interface preview
 
-| Perintah           | Fungsi                                  |
-| ------------------ | --------------------------------------- |
-| `npm run dev`      | Dev server Vite + HMR                   |
-| `npm run build`    | Typecheck (`tsc -b`) + build produksi   |
-| `npm run preview`  | Serve hasil build untuk smoke test      |
-| `npm run lint`     | Oxlint                                  |
+| Freelancer dashboard | Client portal |
+| :---: | :---: |
+| ![KunciKarya dashboard showing project statuses](https://raw.githubusercontent.com/satheoooo/portfolio/main/public/projects/kk-dashboard.png) | ![KunciKarya client portal with locked preview](https://raw.githubusercontent.com/satheoooo/portfolio/main/public/projects/kk-portal.png) |
 
-## Dua Dunia Rute
+Screens from the project case study. The experience uses two distinct layouts for the freelancer and client.
 
-Sisi pekerja dan sisi klien **terpisah total** — pekerja tidak pernah ditautkan ke portal klien dari dashboard:
+## What the prototype demonstrates
 
-- **Sisi pekerja** (`AppLayout`): header nav akun (Proyek / Pendapatan / Pengaturan) + CTA + avatar, footer standar.
-- **Sisi klien** (`ClientLayout`): header hanya logo + badge status, tanpa nav akun. Publik, tanpa login. Data portal diturunkan dari slug proyek (`getPortal`) — bukan objek demo terpisah.
-
-| Halaman               | Rute                  | Sisi    | Frame Figma |
-| --------------------- | --------------------- | ------- | ----------- |
-| Dashboard pekerja     | `/`                   | pekerja | 01          |
-| Buat proyek & kunci   | `/proyek/baru`        | pekerja | 02          |
-| Bagikan portal        | `/proyek/:id/bagikan` | pekerja | 03          |
-| Edit proyek           | `/proyek/:id/edit`    | pekerja | 04a/b       |
-| Hapus proyek          | `/proyek/:id/hapus`   | pekerja | 05a/b       |
-| Invoice pekerja       | `/proyek/:id/invoice` | pekerja | 07          |
-| Portal klien publik   | `/p/:token`           | klien   | 03-klien    |
-| Checkout QRIS/VA      | `/p/:token/bayar`     | klien   | 04          |
-| Lunas + unduh + invoice | `/p/:token/sukses`  | klien   | 05–06       |
-| Overlay revisi        | `/p/:token/revisi`    | klien   | overlay     |
-
-Semua halaman sudah bisa dibuka; datanya masih mock (lihat `docs/PLAN.md`).
-
-## Alur Inti
-
-1. Pekerja upload file HD + set harga (`/proyek/baru`) → preview ber-watermark, file HD private.
-2. Pekerja salin link portal (`/proyek/:id/bagikan`) → kirim ke klien (WhatsApp/copy).
-3. Klien buka link (`/p/:token`) — **tanpa login** — lihat preview ter-watermark.
-4. Klien bayar via QRIS/VA (`/p/:token/bayar`) → webhook gateway memverifikasi.
-5. Lunas → auto-unlock file HD (signed URL) + invoice (`/p/:token/sukses`).
-
-## Peta Dokumen
-
-| File | Isi |
-| ---- | --- |
-| `docs/PRD.md` | produk: tujuan, segmen, fitur, rilis |
-| `docs/PLAN.md` | status per fase (satu-satunya sumber status) + keputusan alur |
-| `docs/DESIGN.md` | design system: token, tipografi, komponen, a11y |
-| `docs/HANDOFF.md` | posisi sesi terakhir + langkah berikutnya |
-| `.specify/memory/constitution.md` | aturan mengikat proyek |
-| `specs/<fitur>/` | spec-kit: spec, plan, tasks per fitur |
-
-## Struktur
-
-```
-src/
-  components/        # primitif UI (logo, button, badge, card, field, footer, layout, preview)
-  pages/             # satu file per halaman/rute
-  lib/utils.ts       # cn(), formatIDR(), currentMonthYear(), formatDateID(), invoiceNumber()
-  lib/mock.ts        # data mock (projects, getPortal) — ganti fetch API saat backend disambung
-  types.ts           # tipe domain (Project, ProjectStatus)
-  index.css          # design tokens (Tailwind v4 @theme)
-docs/                # PRD, PLAN, DESIGN, HANDOFF
-specs/               # spesifikasi fitur (spec-kit)
-```
-
-Backend terpisah: repo `github.com/satheoooo/kuncikarya-api` (Laravel Rust + PostgreSQL + R2 + Midtrans).
-
-## Design Tokens (brand guideline Figma)
-
-Didefinisikan di `src/index.css` (`@theme` Tailwind v4):
-
-| Token               | Nilai      | Pakai                          |
-| ------------------- | ---------- | ------------------------------ |
-| `--color-accent-lime` | `#C8F135` | CTA utama, logo               |
-| `--color-ink`       | `#111111`  | Teks, ikon                     |
-| `--color-muted`     | `#52525B`  | Teks sekunder                  |
-| `--color-surface`   | `#F7F7F5`  | Panel, footer                  |
-| `--color-canvas`    | `#FFFFFF`  | Latar utama                    |
-| `--color-border`    | `#E5E7EB`  | Garis tipis                    |
-| `--color-status-locked` | `#FEF3C7` | Badge "Terkunci"           |
-| `--color-status-paid`   | `#DCFCE7` | Badge "Lunas"              |
-| `--font-inter`      | Inter      | Semua teks                     |
-| `--radius-card` / `--radius-lg` / `--radius-pill` | 16/20/999px | Kartu / panel & field / tombol & badge |
-
-Konvensi: warna hanya lewat token (`bg-accent-lime`, `text-ink`), tanpa hex di komponen. Varian komponen memakai class string penuh (Tailwind v4 tidak mendeteksi class dinamis).
+- **Project management:** dashboard, status-aware actions, project creation/editing/deletion, shareable portal links, invoices and income overview.
+- **File preview:** browser-side image preview generation, optional watermark, and a locked-preview state.
+- **Client journey:** direct portal access without a demo account, revision-note UI, simulated QRIS/virtual-account checkout, and a post-payment file-release/invoice screen.
+- **Connected demo states:** mock project data and preview thumbnails persist in localStorage; marking a demo payment as complete updates the displayed status.
+- **Reusable UI:** typed components for buttons, fields, badges, cards, preview images and route layouts.
 
 ## Stack
 
-- **Frontend**: React 19 + TypeScript + Tailwind CSS v4 + React Router (Vite).
-- **Backend**: Laravel Rust + PostgreSQL (Neon), storage Cloudflare R2, payment Midtrans Snap (QRIS/VA).
-- **Deploy**: Vercel (frontend, auto-detect Vite) — backend menyusul di Railway/Render.
+React 19 · TypeScript · React Router 7 · Tailwind CSS v4 · Vite · Oxlint
 
-## Status
+The interface follows the [design system](docs/DESIGN.md) with central tokens in `src/index.css`, including the lime accent (`#C8F135`), Inter typography, and shared radii and status colors.
 
-Status per fase ada di `docs/PLAN.md`. Posisi sesi terakhir + langkah berikutnya di `docs/HANDOFF.md`.
+## Run locally
 
-Data semua halaman masih mock (`src/lib/mock.ts`) — diganti `fetch` API saat frontend disambung.
-Catat: `npx oxlint` menyisakan 1 warning fast-refresh pada `buttonClasses` (co-export helper di `button.tsx`) — DX saja, bukan error.
+```bash
+git clone https://github.com/satheoooo/kunci-karya.git
+cd kunci-karya
+npm install
+npm run dev
+```
+
+Vite normally serves the demo at `http://localhost:5173`.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Vite development server with HMR |
+| `npm run build` | TypeScript check and production build |
+| `npm run preview` | Preview the production bundle |
+| `npm run lint` | Oxlint checks |
+
+## Explore the routes
+
+The freelancer and client areas intentionally have separate route layouts. Open client routes directly using the sample slug `koleksi-raya`.
+
+| Route | Experience |
+| --- | --- |
+| `/` | Freelancer dashboard |
+| `/proyek/baru` | Create a project |
+| `/proyek/:id/bagikan` | Share client portal |
+| `/proyek/:id/edit` | Edit project |
+| `/proyek/:id/hapus` | Delete project confirmation |
+| `/proyek/:id/invoice` | Freelancer invoice |
+| `/pendapatan`, `/pengaturan` | Income and settings |
+| `/p/koleksi-raya` | Sample client portal |
+| `/p/koleksi-raya/bayar` | Simulated checkout |
+| `/p/koleksi-raya/sukses` | Mock payment success and delivery |
+| `/p/koleksi-raya/revisi` | Revision-note UI |
+
+## Project structure
+
+```text
+src/
+  components/   Reusable interface primitives and layouts
+  pages/        Route-level screens
+  lib/          Mock data, local preview logic, account and formatting
+  types.ts      Domain types
+  index.css     Design tokens
+docs/           Product, roadmap, design and handoff documentation
+specs/          Feature specifications
+```
+
+## Documentation
+
+- [Product requirements](docs/PRD.md)
+- [Plan and implementation status](docs/PLAN.md) (source of truth for development status)
+- [Design system](docs/DESIGN.md)
+- [Handoff notes](docs/HANDOFF.md)
+- [Feature specifications](specs/)
