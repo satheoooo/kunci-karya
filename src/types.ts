@@ -3,6 +3,7 @@ export type ProjectStatus = "terkunci" | "lunas";
 
 /** Satu baris proyek pada dashboard (mock; nanti dari API). */
 export interface Project {
+  worker?: string;
   fileNames?: string[];
   watermark?: boolean;
   id: string;

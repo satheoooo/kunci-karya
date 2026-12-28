@@ -4,12 +4,10 @@ import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
 import { getFileSize, getPortal, getPreviews, loadProjectPreviews } from "../lib/mock";
-import { useSettings } from "../lib/settings";
 import { formatBytes, formatIDR } from "../lib/utils";
 
 export default function ClientPortal() {
   const { token = "" } = useParams();
-  const { name: workerName } = useSettings();
   const portal = getPortal(token);
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -64,7 +62,7 @@ export default function ClientPortal() {
       <div className="flex flex-col gap-3">
         <h1 className="max-w-[820px] break-words text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">{portal.name}</h1>
         <p className="text-[15px] text-muted">
-          Karya dari <strong className="font-semibold text-ink">{workerName}</strong>
+          Karya dari <strong className="font-semibold text-ink">{portal.worker}</strong>
         </p>
       </div>
 

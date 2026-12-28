@@ -24,14 +24,15 @@ export function Field({ label, id, hint, emphasized, className, ...props }: Fiel
       <input
         id={id}
         name={id}
+        aria-describedby={hint ? id + "-hint" : undefined}
         className={cn(
-          "w-full rounded-lg border border-border bg-canvas px-4 text-ink placeholder:text-ink/40 focus-visible:border-ink focus-visible:outline-none",
+          "w-full rounded-lg border border-border bg-canvas px-4 text-ink placeholder:text-muted focus-visible:border-ink",
           emphasized ? "h-14 text-2xl font-bold" : "h-14 text-base",
           className,
         )}
         {...props}
       />
-      {hint ? <p className="text-sm text-muted">{hint}</p> : null}
+      {hint ? <p id={id + "-hint"} className="text-sm text-muted">{hint}</p> : null}
     </div>
   );
 }

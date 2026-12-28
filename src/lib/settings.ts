@@ -23,16 +23,23 @@ const DEFAULTS: Settings = {
   watermarkOpacity: 32,
 };
 
-const KEY = "kk_settings_v1";
+let key = "kk_settings_v1";
 
-function load(): Settings {
+function load(defaults = DEFAULTS): Settings {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Settings>) };
+    const raw = localStorage.getItem(key);
+    if (raw) return { ...defaults, ...(JSON.parse(raw) as Partial<Settings>) };
   } catch {
     // korup / private mode → default
   }
-  return DEFAULTS;
+  return defaults;
+}
+
+export function selectSettings(id: number, name: string) {
+  const next = `kk_settings_v1:${id}`;
+  if (key === next) return;
+  key = next;
+  settings = load({ ...DEFAULTS, name, avatar: "", bankName: "", accountNumber: "", accountName: name });
 }
 
 let settings: Settings = load();
@@ -54,7 +61,7 @@ export function useSettings(): Settings {
 export function saveSettings(patch: Partial<Settings>) {
   settings = { ...settings, ...patch };
   try {
-    localStorage.setItem(KEY, JSON.stringify(settings));
+    localStorage.setItem(key, JSON.stringify(settings));
   } catch {
     // kuota penuh → tetap jalan in-memory
   }

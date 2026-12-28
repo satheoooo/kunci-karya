@@ -12,6 +12,8 @@ import Settings from "./pages/settings";
 import SharePortal from "./pages/share-portal";
 import Success from "./pages/success";
 import WorkerInvoice from "./pages/worker-invoice";
+import Login from "./pages/login";
+import RequireSession from "./components/require-session";
 
 /**
  * Dua dunia rute yang terpisah:
@@ -22,15 +24,19 @@ import WorkerInvoice from "./pages/worker-invoice";
 export default function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<Dashboard />} />
-        <Route path="pendapatan" element={<Income />} />
-        <Route path="pengaturan" element={<Settings />} />
-        <Route path="proyek/baru" element={<CreateProject />} />
-        <Route path="proyek/:id/bagikan" element={<SharePortal />} />
-        <Route path="proyek/:id/edit" element={<EditProject />} />
-        <Route path="proyek/:id/hapus" element={<DeleteProject />} />
-        <Route path="proyek/:id/invoice" element={<WorkerInvoice />} />
+      <Route path="login" element={<Login key="login" />} />
+      <Route path="daftar" element={<Login key="register" register />} />
+      <Route element={<RequireSession />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="pendapatan" element={<Income />} />
+          <Route path="pengaturan" element={<Settings />} />
+          <Route path="proyek/baru" element={<CreateProject />} />
+          <Route path="proyek/:id/bagikan" element={<SharePortal />} />
+          <Route path="proyek/:id/edit" element={<EditProject />} />
+          <Route path="proyek/:id/hapus" element={<DeleteProject />} />
+          <Route path="proyek/:id/invoice" element={<WorkerInvoice />} />
+        </Route>
       </Route>
 
       <Route path="p/:token" element={<ClientLayout />}>

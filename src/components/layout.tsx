@@ -1,10 +1,12 @@
-import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { Badge } from "./badge";
 import { buttonClasses } from "./button";
 import { Footer } from "./footer";
 import { getPortal } from "../lib/mock";
 import { useSettings } from "../lib/settings";
 import { Logo } from "./logo";
+import { useState } from "react";
+import { api, ApiError } from "../lib/api";
 
 /** Hanya rute yang benar-benar ada. */
 const links = [
@@ -19,16 +21,31 @@ const links = [
  * halaman kerja hanya menautkan ke rute kerja (`/onboarding`, `/proyek/:id/...`).
  */
 export function AppLayout() {
+  const user = useOutletContext();
   const { name, avatar } = useSettings();
+  const [logout, setLogout] = useState<"idle" | "busy" | "error">("idle");
+
+  async function signOut() {
+    setLogout("busy");
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401)) {
+        setLogout("error");
+        return;
+      }
+    }
+    window.location.replace("/login");
+  }
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">
-        <div className="mx-auto flex h-[119px] w-full max-w-[1312px] items-center justify-between gap-6 px-6 lg:px-0">
+        <div className="mx-auto flex min-h-20 w-full max-w-[1312px] flex-wrap items-center justify-between gap-3 px-5 py-3 md:min-h-[100px]">
           <Link to="/" aria-label="KunciKarya — beranda pekerja">
             <Logo />
           </Link>
 
-          <nav aria-label="Navigasi utama" className="hidden items-center gap-9 md:flex">
+          <nav aria-label="Navigasi utama" className="order-last flex w-full items-center justify-between gap-3 md:order-none md:w-auto md:gap-6">
             {links.map((l) => (
               <NavLink
                 key={l.label}
@@ -36,8 +53,8 @@ export function AppLayout() {
                 end
                 className={({ isActive }) =>
                   isActive
-                    ? "text-sm font-semibold text-ink"
-                    : "text-sm font-normal text-muted transition-colors hover:text-ink"
+                    ? "py-3 text-sm font-semibold text-ink"
+                    : "py-3 text-sm text-muted hover:text-ink"
                 }
               >
                 {l.label}
@@ -46,24 +63,29 @@ export function AppLayout() {
           </nav>
 
           <div className="flex items-center gap-4">
-            <Link to="/proyek/baru" className={buttonClasses("ink", "md")}>
+            <Link to="/proyek/baru" className={buttonClasses("ink", "md") + " max-lg:hidden"}>
               + Buat Proyek Baru
             </Link>
             <Link to="/pengaturan" aria-label="Buka pengaturan profil" className="hidden md:block">
-              <img
+              {avatar ? <img
                 src={avatar}
                 alt={`Foto profil ${name}`}
                 width={48}
                 height={48}
                 className="size-12 rounded-full object-cover object-[90%_50%] border border-border"
-              />
+              /> : <span className="grid size-11 place-items-center rounded-full bg-surface font-semibold">{name.charAt(0).toUpperCase()}</span>}
             </Link>
+            <button type="button" onClick={signOut} disabled={logout === "busy"}
+              className="min-h-11 cursor-pointer text-sm font-medium hover:underline disabled:cursor-wait">
+              {logout === "busy" ? "Keluar…" : "Keluar"}
+            </button>
           </div>
         </div>
+        {logout === "error" && <p role="alert" className="px-5 pb-3 text-center text-sm text-status-locked-ink">Gagal keluar. Periksa koneksi dan coba lagi.</p>}
       </header>
 
       <main className="mx-auto w-full max-w-[1312px] flex-1 px-6 py-10 md:py-14 lg:px-0">
-        <Outlet />
+        <Outlet context={user} />
       </main>
 
       <Footer />

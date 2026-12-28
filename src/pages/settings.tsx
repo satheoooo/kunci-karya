@@ -1,10 +1,14 @@
 import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import { GoogleAuth } from "../components/google-auth";
+import type { User } from "../lib/api";
 import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
 import { saveSettings, useSettings } from "../lib/settings";
 
 /** Halaman 09 Figma — Pengaturan pekerja: profil, rekening payout, pengaturan watermark. */
 export default function Settings() {
+  const user = useOutletContext<User>();
   const saved = useSettings();
   const [activeTab, setActiveTab] = useState<"profil" | "rekening" | "watermark">("profil");
   const [name, setName] = useState(saved.name);
@@ -77,23 +81,24 @@ export default function Settings() {
 
       {/* Panel Profil */}
       <div role="tabpanel" id="panel-profil" aria-labelledby="tab-profil" hidden={activeTab !== "profil"} className="flex flex-col gap-6">
-        <Card className="flex flex-col gap-6 p-8">
+        <Card className="flex flex-col gap-6 p-6 sm:p-8">
           <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Profil pekerja</h2>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
             <div className="relative">
-              <img
+              {avatarUrl ? <img
                 src={avatarUrl}
                 alt={`Foto profil ${name}`}
                 width={96}
                 height={96}
                 className="size-24 rounded-full object-cover object-[90%_50%] border border-border"
-              />
+              /> : <span className="grid size-24 place-items-center rounded-full bg-surface text-3xl font-semibold">{name.charAt(0).toUpperCase()}</span>}
               <label
                 htmlFor="avatar-upload"
-                className="absolute bottom-0 right-0 size-9 rounded-full bg-accent-lime flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity"
+                className="absolute bottom-0 right-0 size-11 rounded-full bg-accent-lime flex items-center justify-center cursor-pointer hover:opacity-90 transition-opacity focus-within:ring-2 focus-within:ring-ink"
               >
                 <input
                   id="avatar-upload"
+                  aria-label="Ganti foto profil"
                   type="file"
                   accept="image/*"
                   className="sr-only"
@@ -117,7 +122,7 @@ export default function Settings() {
                 </span>
               </label>
             </div>
-            <div className="flex-1 flex flex-col gap-4">
+            <div className="flex w-full min-w-0 flex-col gap-4 sm:flex-1">
               <div>
                 <label htmlFor="name" className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted mb-1">
                   Nama lengkap
@@ -143,6 +148,15 @@ export default function Settings() {
               </button>
             </div>
           </div>
+        </Card>
+        <Card className="flex flex-col gap-4 p-6 sm:p-8">
+          <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Masuk dengan Google</h2>
+          <p className="text-sm text-muted [overflow-wrap:anywhere]">
+            {user.google_connected
+              ? <>Google terhubung ke akun KunciKarya <strong className="text-ink">{user.email}</strong>.</>
+              : <>Pilih akun Google dengan alamat <strong className="text-ink">{user.email}</strong>. Kamu tetap bisa masuk dengan kata sandi.</>}
+          </p>
+          {!user.google_connected && <GoogleAuth link />}
         </Card>
       </div>
 

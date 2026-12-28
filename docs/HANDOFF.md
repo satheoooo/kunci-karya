@@ -4,15 +4,22 @@ Ditimpa tiap sesi. Isi: posisi terkini, langkah berikutnya, jebakan. Aturan meng
 
 ## Posisi terkini
 
-- Frontend (`kunci-karya`): UI semua halaman selesai dengan data mock (localStorage `kk_projects_v1`). **Belum ada satu pun `fetch`** ke backend.
+- Frontend (`kunci-karya`) memakai `src/lib/api.ts` untuk autentikasi. Vite meneruskan `/api` ke Laravel Rust di `127.0.0.1:8010`. Proyek dan pengaturan demo memakai penyimpanan lokal per akun. Portal demo lama tetap menggunakan token lama.
 - Backend (`kuncikarya-api`): jalan lokal di Rust + Neon + R2; auth, CRUD proyek/file, R2 presign, preview watermark, unduh HD 24 jam, Midtrans Snap + webhook, portal publik token. HEAD `667f926`, semua ter-push.
 - Spec-kit aktif di repo frontend: `specs/001-client-worker-chat/` (spec → plan → tasks, 21 task). Implementasi chat belum mulai.
 - Deploy: frontend `https://kunci-karya.vercel.app` (auto dari `main`). Backend belum deploy.
 
+## Login Google
+
+1. Di [Google Cloud](https://console.cloud.google.com/apis/credentials), siapkan layar persetujuan dan OAuth client bertipe **Web application**. Daftarkan `http://127.0.0.1:5173/api/auth/google/callback` di **Authorized redirect URIs**. Tambahkan pengguna uji jika diperlukan.
+2. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di `kuncikarya-api/.env` sesuai `.env.example`. Simpan rahasia hanya di backend. Gunakan URL callback yang sama persis. Untuk produksi gunakan origin HTTPS frontend yang meneruskan `/api`.
+3. Jalankan migrasi backend pada database tujuan, lalu mulai ulang API. Buka `http://127.0.0.1:5173/login` di browser yang sama. Jangan berganti antara `localhost` dan `127.0.0.1` saat masuk.
+4. Akun lama perlu masuk dengan kata sandi lalu memilih **Pengaturan → Profil → Hubungkan Google** dengan email yang sama. Pastikan setelah keluar dan masuk lagi lewat Google, ruang kerja tetap sama.
+
 ## Langkah berikutnya
 
-1. Sambung frontend ke backend: `src/lib/api.ts` (base `VITE_API_URL`, `credentials: "include"`), lalu `pages/client-portal.tsx` pakai `GET /api/p/{token}`. Proyek uji di DB: id 9, `portal_token` ada di respons `POST /api/projects`.
-2. Setelah portal jalan, sambung sisi pekerja (login → dashboard → buat proyek → upload R2 presigned).
+1. Sebelum deploy, teruskan `/api` dari origin frontend ke backend agar cookie sesi dan CSRF berfungsi. Uji kembali dengan HTTPS. Pengujian login lokal memakai PostgreSQL terpisah setelah koneksi Neon timeout.
+2. Sambung dashboard, pembuatan proyek, unggah R2, dan portal ke API. Gunakan `portal_token` dari respons `POST /api/projects`.
 3. Isi `MIDTRANS_SERVER_KEY` sandbox di `.env` → `POST /api/p/{token}/bayar` berhenti 503.
 4. Chat v1.2: kerjakan `specs/001-client-worker-chat/tasks.md` Phase 1–3 (MVP: aktif setelah lunas, tertutup sebelum bayar).
 
@@ -21,6 +28,7 @@ Ditimpa tiap sesi. Isi: posisi terkini, langkah berikutnya, jebakan. Aturan meng
 ```
 GET  /api/health
 POST /api/auth/{register,login,logout}   GET /api/auth/me
+GET  /api/auth/google/{redirect,link,callback}
      /api/projects/*, /api/projects/{id}/files/*, /api/projects/{id}/invoice[/checkout]   (session)
 POST /api/webhook/payment                 (signature Midtrans)
 GET  /api/p/{token}                       (publik: proyek + invoice + preview + download bila lunas)

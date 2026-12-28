@@ -85,6 +85,7 @@ export default function CreateProject() {
     try {
       const previews = await filesToPreviews(files);
       const p = await addProject({
+        worker: settings.name,
         watermark,
         fileNames: files.map(f => f.name),
         name: nama.trim(),

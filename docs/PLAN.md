@@ -56,7 +56,10 @@ Repo `kuncikarya-api`, ter-push: `785946a` scaffold → `ea75d93` Neon → `24ea
 ## Fase 4 — Produksi
 
 - [ ] Deploy backend (Railway/Render) + domain + HTTPS; frontend Vercel sudah live.
-- [ ] Sambung frontend ke API — sekarang 0 `fetch` di `src/`, semua mock localStorage.
+- [x] Autentikasi pekerja di localhost melalui Laravel Rust dan PostgreSQL. Daftar, login, refresh sesi, logout, dan akses portal tanpa akun sudah diuji di browser.
+- [x] Masuk dan daftar lewat Google serta tautkan akun di Pengaturan → Profil. Tes lokal memakai simulasi penyedia OAuth.
+- [ ] Uji persetujuan Google dengan OAuth client proyek, termasuk masuk ulang ke akun yang sudah ditautkan.
+- [ ] Sambung data proyek, unggah R2, portal klien, dan checkout Midtrans Snap sandbox ke API. Saat ini proyek demo masih disimpan per akun di browser.
 - [x] Paket Pro 0% / Free 5% di frontend (`src/lib/account.ts`); backend belum membedakan plan.
 
 ## Roadmap v1.2 — Chat pekerja ↔ klien

@@ -19,23 +19,31 @@ const seed: Project[] = [
  * + React Query saat backend jalan. API tetap sama bentuknya, jadi halaman tak perlu diubah.
  */
 const STORAGE_KEY = "kk_projects_v1";
+let workspaceKey = STORAGE_KEY;
 
-function load(): Project[] {
+function load(key: string): Project[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) return JSON.parse(raw) as Project[];
   } catch {
     // Data korup — mulai dari seed.
   }
-  return [...seed];
+  return key === STORAGE_KEY ? [...seed] : [];
 }
 
-let projects: Project[] = load();
+export function selectWorkspace(userId: number) {
+  const key = `${STORAGE_KEY}:${userId}`;
+  if (workspaceKey === key) return;
+  workspaceKey = key;
+  projects = load(key);
+}
+
+let projects: Project[] = load(workspaceKey);
 const listeners = new Set<() => void>();
 
 function emit() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    localStorage.setItem(workspaceKey, JSON.stringify(projects));
   } catch {
     // private mode / kuota penuh — tetap jalan in-memory.
   }
@@ -131,7 +139,10 @@ function nextId(): string {
 /** Tambah proyek baru (dari form Buat Proyek) → dashboard ikut bertambah. */
 export async function addProject(input: Omit<Project, "id" | "slug">, thumbs: string[]): Promise<Project> {
   const slug = `${slugify(input.name)}-${crypto.randomUUID()}`;
+  const owner = workspaceKey;
   await savePreviews(slug, thumbs);
+  if (owner !== workspaceKey) throw new Error("Akun berubah.");
+  localStorage.setItem(`kk_portal:${slug}`, owner);
   const p: Project = { ...input, id: nextId(), slug };
   projects = [p, ...projects];
   emit();
@@ -152,14 +163,36 @@ export function updateProject(id: string, patch: Partial<Omit<Project, "id">>): 
 
 /** Hapus proyek (dari halaman Hapus) → hilang dari dashboard. */
 export function deleteProject(id: string) {
+  const project = getProject(id);
+  if (project) localStorage.removeItem(`kk_portal:${project.slug}`);
   projects = projects.filter((p) => p.id !== id);
   emit();
 }
 
+// shortcut: indeks token hanya untuk portal demo sampai proyek beralih ke API.
+function portalKey(slug: string) {
+  try {
+    const key = localStorage.getItem(`kk_portal:${slug}`);
+    if (key?.startsWith(STORAGE_KEY + ":")) return key;
+  } catch {
+    return workspaceKey;
+  }
+  return STORAGE_KEY;
+}
+
 /** Tandai proyek lunas (simulasi webhook gateway di prototype). */
 export function markPaid(slug: string) {
-  projects = projects.map((p) => (p.slug === slug ? { ...p, status: "lunas" } : p));
-  emit();
+  const key = portalKey(slug);
+  const entries = key === workspaceKey ? projects : load(key);
+  const project = entries.find(p => p.slug === slug);
+  if (!project) return;
+  project.status = "lunas";
+  if (key === workspaceKey) {
+    projects = [...entries];
+    emit();
+  } else {
+    localStorage.setItem(key, JSON.stringify(entries));
+  }
 }
 
 export const statusLabel = { terkunci: "Terkunci", lunas: "Lunas" } as const;
@@ -191,16 +224,18 @@ export function getFileSize(slug: string, index: number): number | undefined {
  * ponytail: nama file dari slug — ganti dari API saat backend jalan.
  */
 export function getPortal(slug: string): PortalInfo | undefined {
-  const p = projects.find((x) => x.slug === slug);
+  const key = portalKey(slug);
+  const entries = key === workspaceKey ? projects : load(key);
+  const p = entries.find((x) => x.slug === slug);
   if (!p) return undefined;
   return {
     slug: p.slug,
     watermark: p.watermark,
     name: p.name,
-    worker: workerName,
+    worker: p.worker ?? workerName,
     client: p.client,
     price: p.price,
-    files: getFileNames(p.slug, p.files),
+    files: p.fileNames ?? fileNames(p.slug, p.files),
     paid: p.status === "lunas",
   };
 }

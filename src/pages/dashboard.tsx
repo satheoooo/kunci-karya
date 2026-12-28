@@ -4,7 +4,6 @@ import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { Card } from "../components/card";
 import { statusLabel, useProjects } from "../lib/mock";
-import { feePercent, planLabel } from "../lib/account";
 import { useSettings } from "../lib/settings";
 import { currentMonthYear, formatIDR, greetingID } from "../lib/utils";
 import type { Project, ProjectStatus } from "../types";
@@ -25,12 +24,6 @@ function useStats(projects: Project[]) {
       label: "Menunggu Pelunasan",
       value: `${menunggu.length} Proyek`,
       caption: nominalMenunggu > 0 ? `Total ${formatIDR(nominalMenunggu)} menunggu dibayar` : "Tidak ada proyek menunggu.",
-    },
-    {
-      label: "Paket Aktif",
-      value: `${planLabel} · ${feePercent}% Potongan`,
-      badge: `${planLabel.toUpperCase()} AKTIF`,
-      caption: feePercent === 0 ? "Tanpa potongan platform untuk setiap proyek." : `Potongan ${feePercent}% per proyek lunas.`,
     },
   ] as const;
 }
@@ -60,27 +53,26 @@ export default function Dashboard() {
       <div className="flex items-start justify-between gap-6">
         <div className="flex flex-col gap-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">RUANG KERJA KREATIF</p>
-          <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.03em]">Fokus berkarya Bayaran terjaga.</h1>
-          <p className="text-[15px] text-muted">{greetingID()}, {firstName}. Semua karya dan pembayaranmu, dalam satu ruang.</p>
+          <h1 className="text-3xl font-bold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-[44px]">{greetingID()}, {firstName}.</h1>
+          <p className="text-[15px] text-muted">Proyek demo tersimpan di browser ini.</p>
+          {!empty && <Link to="/proyek/baru" className={buttonClasses("ink", "md") + " w-fit lg:hidden"}>Buat proyek baru</Link>}
         </div>
         <p className="hidden shrink-0 pt-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted md:block">
           {currentMonthYear()}
         </p>
       </div>
 
-      {/* Ringkasan 3 kartu */}
-      <div className="grid gap-6 md:grid-cols-3">
+      {!empty && <div className="grid gap-6 md:grid-cols-2">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col gap-2 rounded-card bg-surface p-8">
             <p className="text-sm font-medium text-muted">{s.label}</p>
             <div className="flex items-center gap-4">
               <p className="text-[30px] font-semibold tracking-[-0.02em]">{s.value}</p>
             </div>
-            {"badge" in s ? <Badge tone="pro">{s.badge}</Badge> : null}
-            {"caption" in s ? <p className="text-[13px] text-muted">{s.caption}</p> : null}
+            <p className="text-[13px] text-muted">{s.caption}</p>
           </div>
         ))}
-      </div>
+      </div>}
 
       {/* Daftar proyek */}
       <section aria-labelledby="daftar-proyek" className="flex flex-col gap-6">
@@ -92,21 +84,21 @@ export default function Dashboard() {
         </div>
 
         <Card className="divide-y divide-border">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-t-card bg-surface px-4 py-4 md:px-6 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_150px_300px]">
+          {!empty && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-t-card bg-surface px-4 py-4 md:px-6 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted md:grid-cols-[1fr_180px_150px_300px]">
             <span>Nama proyek</span>
             <span className="hidden md:block">Nominal</span>
             <span className="hidden md:block">Status</span>
             <span className="text-right">Aksi</span>
-          </div>
+          </div>}
 
           {empty ? (
             <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
               <p className="text-base font-semibold">Belum ada proyek.</p>
               <p className="max-w-[420px] text-sm text-muted">
-                Mulai dengan membuat proyek baru — unggah file HD, atur nominal, lalu bagikan link portal ke client.
+                Pilih file karya dan tentukan sisa pelunasan untuk membuat portal klien.
               </p>
-              <Link to="/proyek/baru" className={buttonClasses("ink", "md") + " mt-2"}>
-                + Buat Proyek Baru
+              <Link to="/proyek/baru" className={buttonClasses("lime", "md") + " mt-2"}>
+                Buat proyek pertama
               </Link>
             </div>
           ) : (
