@@ -1,27 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
 import { PreviewImage } from "../components/preview-image";
-import { getFileSize, getPortal, getPreviews, loadProjectPreviews } from "../lib/mock";
+import type { PortalInfo } from "../types";
 import { formatBytes, formatIDR } from "../lib/utils";
 
 export default function ClientPortal() {
-  const { token = "" } = useParams();
-  const portal = getPortal(token);
+  const portal = useOutletContext<PortalInfo>();
+  const { slug: token, files } = portal;
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const zoomButton = useRef<HTMLButtonElement>(null);
-
-  const [loaded, setLoaded] = useState<{ token: string; images: string[] }>();
-  useEffect(() => {
-    let active = true;
-    loadProjectPreviews(token).then(images => {
-      if (active) setLoaded({ token, images });
-    });
-    return () => { active = false; };
-  }, [token]);
 
   // Modal fullscreen: Esc menutup, kunci scroll halaman di belakang.
   useEffect(() => {
@@ -37,42 +28,31 @@ export default function ClientPortal() {
     };
   }, [zoom]);
 
-  if (!portal) {
-    return (
-      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
-        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Portal tidak ditemukan.</h1>
-        <p className="text-sm text-muted">Link mungkin salah ketik atau sudah dinonaktifkan pemilik karya.</p>
-        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
-          Kembali ke beranda
-        </Link>
-      </div>
-    );
-  }
+  const preview = (i: number) => files[i]?.preview_url;
+  const current = files[active]?.name ?? "—";
 
-  const { files } = portal;
-  // Thumbnail dari file yang diunggah pekerja; file non-gambar jatuh ke picsum.
-  const thumbs = loaded?.token === token ? loaded.images : getPreviews(token);
-  const preview = (i: number) => thumbs[i] ?? undefined;
-  // Index diklem: daftar file bisa menyusut (mis. setelah edit proyek).
-  const current = files[Math.min(active, Math.max(files.length - 1, 0))] ?? "—";
+  const emptyPreview = !files.length ? "Belum ada file di portal ini."
+    : /\.(pdf|mp4)$/i.test(current) ? "Format file ini tidak memiliki preview gambar."
+    : portal.demo ? "Foto demo tidak tersedia di browser ini."
+    : "Preview belum tersedia. Muat ulang portal atau hubungi pemilik karya.";
 
   return (
     <div className="flex flex-col gap-8">
       {/* Judul */}
       <div className="flex flex-col gap-3">
         <h1 className="max-w-[820px] break-words text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">{portal.name}</h1>
-        <p className="text-[15px] text-muted">
+        {portal.worker && <p className="text-[15px] text-muted">
           Karya dari <strong className="font-semibold text-ink">{portal.worker}</strong>
-        </p>
+        </p>}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
         {/* Preview + thumbnail */}
         <div className="flex min-w-0 flex-col gap-4">
           <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-            {preview(active) ? <PreviewImage key={`${token}-${active}`} src={preview(active)} watermark={portal.watermark} className="aspect-[3/2] w-full" /> :
+            {preview(active) ? <PreviewImage key={`${token}-${active}`} src={preview(active)} rendered={!portal.demo} watermark={portal.watermark} className="aspect-[3/2] w-full" /> :
               <div className="px-6 py-10 text-sm text-muted" role="status">
-                {loaded?.token !== token ? "Memuat preview proyek…" : /\.(pdf|mp4)$/i.test(current) ? "Format file ini tidak memiliki preview gambar." : "Foto belum tersimpan di browser ini. Pemilik proyek dapat memasang foto asli melalui Edit proyek › Ganti file."}
+                {emptyPreview}
               </div>}
             <div className="flex min-h-12 items-center justify-between gap-3 border-t border-border bg-canvas px-4">
               <p title={current} className="min-w-0 truncate text-sm font-medium">{current}</p>
@@ -82,7 +62,7 @@ export default function ClientPortal() {
           {/* Strip thumbnail: geser horizontal, semua file bisa dipreview */}
           <div className="relative">
             <div className="flex snap-x gap-3 overflow-x-auto p-1 [scrollbar-width:thin]">
-              {files.map((f, i) => (
+              {files.map(({ name: f, size }, i) => (
                 <button
                   key={`${i}-${f}`}
                   type="button"
@@ -97,12 +77,12 @@ export default function ClientPortal() {
                       (active === i ? "border-ink" : "border-border opacity-70 group-hover:opacity-100")
                     }
                   >
-                    {preview(i) ? <PreviewImage src={preview(i)} watermark={portal.watermark} className="aspect-[4/3] w-full" /> : <span className="block px-3 py-2 text-xs font-medium">File {i + 1}</span>}
+                    {preview(i) ? <PreviewImage src={preview(i)} rendered={!portal.demo} watermark={portal.watermark} className="aspect-[4/3] w-full" /> : <span className="block px-3 py-2 text-xs font-medium">File {i + 1}</span>}
                   </div>
                   <span className="mt-1.5 block truncate text-xs text-muted" title={f}>
                     {f}
                   </span>
-                  <span className="block text-[11px] text-muted">{formatBytes(getFileSize(portal.slug, i))}</span>
+                  <span className="block text-[11px] text-muted">{formatBytes(size)}</span>
                 </button>
               ))}
             </div>
@@ -123,17 +103,17 @@ export default function ClientPortal() {
           </div>
           <hr className="border-border" />
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1 text-sm [scrollbar-width:thin]">
-            {files.map((f, i) => (
+            {files.map(({ name: f, size }, i) => (
               <li key={`${i}-${f}`} className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate" title={f}>
                   {f}
                 </span>
-                <span className="shrink-0 text-xs text-muted">{formatBytes(getFileSize(portal.slug, i))}</span>
+                <span className="shrink-0 text-xs text-muted">{formatBytes(size)}</span>
               </li>
             ))}
           </ul>
           <hr className="border-border" />
-          {portal.paid ? (
+          {portal.demo ? <p className="text-sm text-muted">Ini portal demo lokal. Pembayaran tidak tersedia.</p> : !files.length ? null : portal.paid ? (
             <Link to={`/p/${token}/sukses`} className={buttonClasses("lime", "lg") + " w-full"}>
               Lihat Invoice & File HD
             </Link>
@@ -142,7 +122,7 @@ export default function ClientPortal() {
               Bayar & Buka File HD
             </Link>
           )}
-          <p className="text-center text-[11px] text-muted">QRIS · Virtual Account · otomatis terbuka setelah lunas</p>
+          {!portal.demo && !portal.paid && files.length > 0 && <p className="text-center text-xs text-muted">QRIS · Virtual Account · otomatis terbuka setelah lunas</p>}
         </aside>
       </div>
 
@@ -156,7 +136,7 @@ export default function ClientPortal() {
         >
           <div className="flex items-center justify-between gap-4 text-canvas">
             <p className="min-w-0 truncate text-sm font-medium" title={current}>
-              {current} · {formatBytes(getFileSize(portal.slug, active))}
+              {current} · {formatBytes(files[active]?.size)}
             </p>
             <button
               type="button"
@@ -170,7 +150,7 @@ export default function ClientPortal() {
           <div className="mt-4 min-h-0 flex-1 overflow-auto" onClick={(e) => e.stopPropagation()}>
             <PreviewImage
               src={preview(active)}
-              watermark={portal.watermark}
+              rendered={!portal.demo} watermark={portal.watermark}
               className="mx-auto h-full w-full rounded-card"
             />
           </div>

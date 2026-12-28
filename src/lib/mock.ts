@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { PortalInfo, Project } from "../types";
+import type { Project } from "../types";
 
 /** Nama pekerja (pemilik akun) — sampai backend punya tabel akun. */
 export const workerName = "Dimas Prakoso";
@@ -180,21 +180,6 @@ function portalKey(slug: string) {
   return STORAGE_KEY;
 }
 
-/** Tandai proyek lunas (simulasi webhook gateway di prototype). */
-export function markPaid(slug: string) {
-  const key = portalKey(slug);
-  const entries = key === workspaceKey ? projects : load(key);
-  const project = entries.find(p => p.slug === slug);
-  if (!project) return;
-  project.status = "lunas";
-  if (key === workspaceKey) {
-    projects = [...entries];
-    emit();
-  } else {
-    localStorage.setItem(key, JSON.stringify(entries));
-  }
-}
-
 export const statusLabel = { terkunci: "Terkunci", lunas: "Lunas" } as const;
 
 /** Nama file digenerate dari slug — ganti dari API saat backend jalan. */
@@ -223,7 +208,7 @@ export function getFileSize(slug: string, index: number): number | undefined {
  * dashboard — jadi link yang dibagikan pekerja menampilkan proyeknya sendiri.
  * ponytail: nama file dari slug — ganti dari API saat backend jalan.
  */
-export function getPortal(slug: string): PortalInfo | undefined {
+export function getPortal(slug: string) {
   const key = portalKey(slug);
   const entries = key === workspaceKey ? projects : load(key);
   const p = entries.find((x) => x.slug === slug);

@@ -5,9 +5,9 @@ Ditimpa tiap sesi. Isi: posisi terkini, langkah berikutnya, jebakan. Aturan meng
 ## Posisi terkini
 
 - Frontend (`kunci-karya`) memakai `src/lib/api.ts` untuk autentikasi. Vite meneruskan `/api` ke Laravel Rust di `127.0.0.1:8010`. Proyek dan pengaturan demo memakai penyimpanan lokal per akun. Portal demo lama tetap menggunakan token lama.
-- Backend (`kuncikarya-api`): jalan lokal di Rust + Neon + R2; auth, CRUD proyek/file, R2 presign, preview watermark, unduh HD 24 jam, Midtrans Snap + webhook, portal publik token. HEAD `667f926`, semua ter-push.
+- Backend (`kuncikarya-api`): jalan lokal di Rust + Neon + R2; auth, CRUD proyek/file, R2 presign, preview watermark, unduh HD 24 jam, Midtrans Snap + webhook, portal publik token. Repo backend terpisah dari branch frontend.
 - Spec-kit aktif di repo frontend: `specs/001-client-worker-chat/` (spec → plan → tasks, 21 task). Implementasi chat belum mulai.
-- Deploy: frontend `https://kunci-karya.vercel.app` (auto dari `main`). Backend belum deploy.
+- Frontend sudah di-deploy pengguna ke Cloudflare. URL produksi dan koneksi API masih perlu diverifikasi. Branch pengujian frontend memakai `test-backend`.
 
 ## Login Google
 
@@ -18,8 +18,8 @@ Ditimpa tiap sesi. Isi: posisi terkini, langkah berikutnya, jebakan. Aturan meng
 
 ## Langkah berikutnya
 
-1. Sebelum deploy, teruskan `/api` dari origin frontend ke backend agar cookie sesi dan CSRF berfungsi. Uji kembali dengan HTTPS. Pengujian login lokal memakai PostgreSQL terpisah setelah koneksi Neon timeout.
-2. Sambung dashboard, pembuatan proyek, unggah R2, dan portal ke API. Gunakan `portal_token` dari respons `POST /api/projects`.
+1. Di Cloudflare, teruskan `/api` dari origin frontend ke backend agar cookie sesi dan CSRF berfungsi. Uji kembali dengan HTTPS. Pengujian login lokal memakai PostgreSQL terpisah setelah koneksi Neon timeout.
+2. Sambung dashboard, pembuatan proyek dan unggah R2 ke API. Portal klien sudah membaca API untuk token alfanumerik 32 karakter. Gunakan `portal_token` dari respons `POST /api/projects`.
 3. Isi `MIDTRANS_SERVER_KEY` sandbox di `.env` → `POST /api/p/{token}/bayar` berhenti 503.
 4. Chat v1.2: kerjakan `specs/001-client-worker-chat/tasks.md` Phase 1–3 (MVP: aktif setelah lunas, tertutup sebelum bayar).
 

@@ -2,24 +2,27 @@ import { useEffect, useState } from "react";
 import { useSettings } from "../lib/settings";
 
 interface PreviewImageProps {
-  /** Gambar asli (thumbnail file pekerja). Tanpa ini: gambar picsum dari seed. */
   src?: string;
   className?: string;
   watermark?: boolean;
+  rendered?: boolean;
 }
 
 const LOGO = "/logo-header.svg";
 
-/**
- * Preview klien: gambar picsum di-composite dengan watermark logo KunciKarya
- * lewat canvas → hasil dataURL JPEG sesuai dimensi preview.
- * Opacity & on/off watermark mengikuti pengaturan pekerja (src/lib/settings).
- * "Save image as" menyimpan file yang SUDAH ber-watermark; klik kanan & drag
- * diblokir. ponytail: proteksi level UX, bukan DRM — saat backend jalan,
- * pindahkan komposit ke server (signed URL ber-watermark) supaya file asli
- * tidak pernah dikirim ke browser.
- */
-export function PreviewImage({ src, className = "", watermark }: PreviewImageProps) {
+export function PreviewImage({ rendered, ...props }: PreviewImageProps) {
+  const [failed, setFailed] = useState("");
+  if (!rendered) return <LocalPreview {...props} />;
+  return (
+    <div className={`grid place-items-center overflow-hidden bg-surface ${props.className}`}>
+      {failed === props.src ? <p role="status" className="p-3 text-center text-xs text-muted">Preview gagal dimuat. Muat ulang portal.</p>
+        : <img src={props.src} alt="Preview karya" referrerPolicy="no-referrer" draggable={false}
+            onError={() => setFailed(props.src ?? "")} className="h-full min-h-0 w-full object-contain" />}
+    </div>
+  );
+}
+
+function LocalPreview({ src, className = "", watermark }: PreviewImageProps) {
   const settings = useSettings();
   const watermarkEnabled = watermark ?? settings.watermarkEnabled;
   const { watermarkOpacity } = settings;

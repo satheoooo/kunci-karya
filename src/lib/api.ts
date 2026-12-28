@@ -1,3 +1,6 @@
+import type { PortalInfo, ProjectStatus } from "../types";
+import { getFileSize, getPortal, loadProjectPreviews } from "./mock";
+
 export interface User {
   id: number;
   name: string;
@@ -42,4 +45,43 @@ export async function signIn(email: string, password: string, name?: string) {
     method: "POST",
     body: JSON.stringify({ email, password, name }),
   });
+}
+
+interface PortalResponse {
+  project: { name: string; client_name: string | null; worker_name?: string; price: number; status: ProjectStatus };
+  invoice: { number: string; paid_at: string | null; amount: number; status: string } | null;
+  files: PortalInfo["files"];
+}
+
+export async function loadPortal(token: string, signal: AbortSignal): Promise<PortalInfo> {
+  // Token server tidak boleh jatuh ke data demo saat API gagal.
+  if (!/^[a-zA-Z0-9]{32}$/.test(token)) {
+    const local = getPortal(token);
+    if (!local) throw new ApiError(404, "Portal tidak ditemukan.");
+    const previews = await loadProjectPreviews(token);
+    return {
+      ...local, demo: true, paid: false,
+      files: local.files.map((name, i) => ({ name, size: getFileSize(token, i), preview_url: previews[i] })),
+    };
+  }
+
+  const { project, invoice, files } = await api<PortalResponse>(`/p/${token}`, { signal });
+  if (!Array.isArray(files) || !project.name || !["terkunci", "lunas"].includes(project.status)
+    || !Number.isSafeInteger(project.price) || project.price <= 0
+    || !invoice || invoice.amount !== project.price || (project.status === "lunas") !== (invoice.status === "lunas")) {
+    throw new Error("Data portal belum lengkap.");
+  }
+  return {
+    name: project.name, worker: project.worker_name, client: project.client_name ?? "Klien",
+    price: project.price, paid: project.status === "lunas", demo: false, slug: token, invoice, files,
+  };
+}
+
+export async function openCheckout(token: string) {
+  const { redirect_url } = await api<{ redirect_url: string }>(`/p/${token}/bayar`, { method: "POST" });
+  const url = new URL(redirect_url);
+  if (!["https://app.sandbox.midtrans.com", "https://app.midtrans.com"].includes(url.origin)) {
+    throw new Error("Alamat pembayaran tidak valid.");
+  }
+  window.location.assign(url.href);
 }

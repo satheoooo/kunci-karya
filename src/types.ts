@@ -18,15 +18,15 @@ export interface Project {
   client: string;
 }
 
-/** Data yang dibutuhkan portal klien (diturunkan dari proyek atau demo). */
 export interface PortalInfo {
-  watermark?: boolean;
   slug: string;
   name: string;
-  worker: string;
+  worker?: string;
   client: string;
   price: number;
-  files: string[];
-  /** Sudah dilunasi client? Portal terkunci sampai ini true. */
   paid: boolean;
+  demo: boolean;
+  watermark?: boolean;
+  invoice?: { number: string; paid_at: string | null };
+  files: { name: string; size?: number; preview_url?: string; download_url?: string | null }[];
 }

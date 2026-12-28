@@ -1,21 +1,21 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Navigate, useOutletContext } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Field } from "../components/field";
-import { getPortal } from "../lib/mock";
+import type { PortalInfo } from "../types";
 import { formatIDR } from "../lib/utils";
 
 /** Overlay revisi (frame Figma "overlay revisi") — klien minta revisi tanpa akun. */
 export default function RevisionOverlay() {
-  const { token = "" } = useParams();
+  const portal = useOutletContext<PortalInfo>();
   const [open, setOpen] = useState(true);
-  const portal = getPortal(token);
+  if (!portal.demo) return <Navigate to={`/p/${portal.slug}`} replace />;
 
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">PORTAL · {token}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">DEMO LOKAL</p>
         <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-0.03em]">Minta revisi</h1>
         <p className="text-[15px] text-muted">Sampaikan catatan revisi. Pekerja akan menindaklanjuti.</p>
       </div>
@@ -28,7 +28,7 @@ export default function RevisionOverlay() {
                 Ajukan revisi
               </h2>
               <p className="text-sm text-muted">
-                {portal ? `${portal.name} · ${formatIDR(portal.price)}` : "Portal tidak ditemukan"}
+                {portal.name} · {formatIDR(portal.price)}
               </p>
             </div>
             <button

@@ -1,25 +1,14 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useOutletContext } from "react-router-dom";
 import { Badge } from "../components/badge";
 import { buttonClasses } from "../components/button";
-import { formatDateID, formatIDR, invoiceNumber } from "../lib/utils";
-import { getPortal } from "../lib/mock";
+import { formatDateID, formatIDR } from "../lib/utils";
+import type { PortalInfo } from "../types";
 
 /** Halaman 05 Figma — pembayaran lunas, file HD terbuka, invoice. */
 export default function Success() {
-  const { token = "" } = useParams();
-  const portal = getPortal(token);
-
-  if (!portal) {
-    return (
-      <div className="mx-auto flex max-w-[720px] flex-col gap-4">
-        <h1 className="text-[40px] font-bold tracking-[-0.03em]">Invoice tidak tersedia.</h1>
-        <p className="text-sm text-muted">Link portal tidak dikenal atau sudah dinonaktifkan.</p>
-        <Link to="/" className={buttonClasses("outline", "md") + " w-fit"}>
-          Kembali ke beranda
-        </Link>
-      </div>
-    );
-  }
+  const portal = useOutletContext<PortalInfo>();
+  const { slug: token, invoice } = portal;
+  if (!portal.paid || !invoice) return <Navigate to={`/p/${token}`} replace />;
 
   return (
     <div className="mx-auto flex max-w-[900px] flex-col gap-8">
@@ -40,36 +29,31 @@ export default function Success() {
           <Badge tone="paid">Terbuka</Badge>
         </div>
         <ul className="max-h-72 divide-y divide-border overflow-y-auto pr-1 [scrollbar-width:thin]">
-          {portal.files.map((f) => (
-            <li key={f} className="flex items-center justify-between gap-4 py-4">
+          {portal.files.map(({ name: f, download_url }, i) => (
+            <li key={i} className="flex items-center justify-between gap-4 py-4">
               <span className="min-w-0 truncate text-sm font-medium" title={f}>
                 {f}
               </span>
-              {/* ponytail: href mock — ganti signed URL berbatas waktu dari backend. */}
-              <a
-                href="#"
-                onClick={(e) => e.preventDefault()}
-                aria-disabled={!portal.paid}
-                className={buttonClasses("outline", "sm")}
-              >
-                Unduh
-              </a>
+              {download_url ? (
+                <a href={download_url} referrerPolicy="no-referrer" className={buttonClasses("outline")}
+                  aria-label={`Unduh ${f}`}>Unduh</a>
+              ) : <span className="text-sm text-muted">Unduhan belum tersedia</span>}
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-muted">Link unduhan berlaku 24 jam sejak pembayaran terverifikasi.</p>
+        <p className="text-[11px] text-muted">Tautan unduhan berlaku 24 jam. Muat ulang portal untuk memperbaruinya.</p>
       </div>
 
       {/* Invoice klien (frame 06) */}
       <div id="invoice-print" className="flex flex-col gap-6 rounded-card border border-border p-8">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">INVOICE</p>
-            <p className="text-lg font-semibold">{invoiceNumber(portal.slug)}</p>
+            <p className="text-lg font-semibold break-all">{invoice.number}</p>
           </div>
-          <div className="flex flex-col items-end gap-3">
+          <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end">
             <Badge tone="paid">Lunas</Badge>
-            <button type="button" onClick={() => window.print()} className={buttonClasses("outline", "sm") + " no-print"}>
+            <button type="button" onClick={() => window.print()} className={buttonClasses("outline") + " no-print"}>
               Unduh Invoice
             </button>
           </div>
@@ -81,9 +65,8 @@ export default function Success() {
             <p className="font-medium">{portal.client}</p>
           </div>
           <div>
-            <p className="text-xs text-muted">Diterbitkan oleh</p>
-            <p className="font-medium">{portal.worker}</p>
-            <p className="text-sm text-muted">{formatDateID()}</p>
+            {portal.worker && <p className="font-medium">{portal.worker}</p>}
+            {invoice.paid_at && <p className="text-sm text-muted">Lunas pada {formatDateID(new Date(invoice.paid_at))}</p>}
           </div>
         </div>
 
@@ -96,7 +79,7 @@ export default function Success() {
           </thead>
           <tbody className="divide-y divide-border">
             <tr>
-              <td className="py-3">{portal.name}</td>
+              <td className="py-3 break-words [overflow-wrap:anywhere]">{portal.name}</td>
               <td className="py-3 text-right">{formatIDR(portal.price)}</td>
             </tr>
             <tr>
@@ -112,7 +95,6 @@ export default function Success() {
           </tfoot>
         </table>
 
-        <p className="text-xs text-muted">Metode: QRIS · Bank BCA · pembayaran terverifikasi otomatis.</p>
       </div>
 
       <p className="text-center">

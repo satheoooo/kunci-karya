@@ -32,7 +32,7 @@ Client Portal & Payment Lock. File HD terkunci sampai klien melunasi via QRIS/VA
 - [x] Fee platform satu sumber `src/lib/account.ts`: Free 5%, Pro 0% (`platformFee`/`netPayout`/`feePercent`). Ganti `plan` untuk ubah tier; dipakai di dashboard/income/invoice pekerja/buat proyek.
 - [x] Persist proyek + thumbnail ke localStorage (`kk_projects_v1`/`kk_previews_v1`) — link portal `/p/:slug` bisa dibuka tab baru tanpa reset.
 - [x] Preview portal pakai gambar asli yang diunggah pekerja (`src/lib/preview.ts`: canvas 480×320 ber-watermark, maks 6 file; fallback picsum untuk non-gambar).
-- [x] Checkout "Saya Sudah Bayar" menandai proyek lunas (`markPaid`) — dashboard/income ikut berubah.
+- [x] Simulasi pelunasan lokal dihapus. Portal demo hanya untuk melihat preview.
 - [x] Badge & CTA portal ikut status lunas; index file aktif diklem aman saat daftar menyusut.
 - [x] Fix: URL portal ikut `window.location.origin` (bukan domain hardcode), sapaan per jam lokal, typo class settings.
 
@@ -59,7 +59,9 @@ Repo `kuncikarya-api`, ter-push: `785946a` scaffold → `ea75d93` Neon → `24ea
 - [x] Autentikasi pekerja di localhost melalui Laravel Rust dan PostgreSQL. Daftar, login, refresh sesi, logout, dan akses portal tanpa akun sudah diuji di browser.
 - [x] Masuk dan daftar lewat Google serta tautkan akun di Pengaturan → Profil. Tes lokal memakai simulasi penyedia OAuth.
 - [ ] Uji persetujuan Google dengan OAuth client proyek, termasuk masuk ulang ke akun yang sudah ditautkan.
-- [ ] Sambung data proyek, unggah R2, portal klien, dan checkout Midtrans Snap sandbox ke API. Saat ini proyek demo masih disimpan per akun di browser.
+- [x] Portal token API mengambil data proyek, invoice, dan URL file dari backend. Checkout memanggil endpoint Snap dan menunggu status dari server.
+- [ ] Uji pembayaran Midtrans sandbox dan file R2 melalui deployment Cloudflare.
+- [ ] Sambung dashboard, pembuatan proyek dan unggah R2 ke API. Form pekerja masih membuat proyek demo di browser.
 - [x] Paket Pro 0% / Free 5% di frontend (`src/lib/account.ts`); backend belum membedakan plan.
 
 ## Roadmap v1.2 — Chat pekerja ↔ klien
@@ -79,19 +81,8 @@ Masih perencanaan; spesifikasi lengkap di `specs/001-client-worker-chat/` (spec,
 - Aksi baris dashboard mengikuti status: `terkunci` = Salin Link Portal + Lihat Invoice + pensil (edit); `lunas` = Lihat Invoice + hapus.
 - **Revisi saat ini manual** — klien menyampaikan revisi lewat chat eksternal pekerja masing-masing (WhatsApp, Telegram, Discord, dsb.). Chat in-platform baru fase v1.2.
 - Klien tak perlu akun: satu link privat adalah autentikasinya (token acak panjang di produksi).
-- Pembayaran lunas **hanya** dari webhook gateway — tombol "Saya Sudah Bayar" di UI masih simulasi (ponytail).
+- Pembayaran lunas **hanya** dari webhook gateway.
 
-## Cara lihat sisi klien (sekarang, mock)
+## Cara lihat sisi klien
 
-Buka langsung URL portal — tidak ada tautan dari dashboard (by design). Slug = `<slugify nama>-<nomor id>`, mis. proyek "Foto Wedding Andi" → `foto-wedding-andi-4`:
-
-```
-/p/koleksi-raya            # portal klien (proyek p1, preview terkunci)
-/p/koleksi-raya/bayar      # checkout QRIS/VA
-/p/koleksi-raya/sukses     # lunas + unduh + invoice
-/p/koleksi-raya/revisi     # form revisi
-```
-
-Dev: `npm run dev` lalu `http://localhost:5173/p/koleksi-raya`.
-
-Backend nyata: proyek di DB punya `portal_token`; API portal `GET /api/p/{portal_token}` (detail di `docs/HANDOFF.md`).
+Portal demo `/p/koleksi-raya` hanya membaca data browser. Portal backend memakai `/p/{portal_token}` dari API proyek. Rute `/bayar` mengarahkan ke Midtrans setelah konfirmasi. Membuka `/sukses` tanpa pelunasan mengembalikan klien ke portal.

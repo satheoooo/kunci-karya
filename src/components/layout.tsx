@@ -2,11 +2,11 @@ import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 
 import { Badge } from "./badge";
 import { buttonClasses } from "./button";
 import { Footer } from "./footer";
-import { getPortal } from "../lib/mock";
+import type { PortalInfo } from "../types";
 import { useSettings } from "../lib/settings";
 import { Logo } from "./logo";
-import { useState } from "react";
-import { api, ApiError } from "../lib/api";
+import { useEffect, useState } from "react";
+import { api, ApiError, loadPortal } from "../lib/api";
 
 /** Hanya rute yang benar-benar ada. */
 const links = [
@@ -100,22 +100,42 @@ export function AppLayout() {
 export function ClientLayout() {
   const { pathname } = useLocation();
   const { token = "" } = useParams();
-  // Badge mengikuti status portal: lunas = file HD terbuka (halaman /sukses selalu lunas).
-  const paid = pathname.endsWith("/sukses") || getPortal(token)?.paid === true;
+  return <PortalLayout key={pathname} token={token} />;
+}
+
+function PortalLayout({ token }: { token: string }) {
+  const [portal, setPortal] = useState<PortalInfo>();
+  const [error, setError] = useState<"missing" | "failed">();
+  useEffect(() => {
+    const controller = new AbortController();
+    loadPortal(token, controller.signal).then(data => {
+      if (!controller.signal.aborted) setPortal(data);
+    }).catch(cause => {
+      if (!controller.signal.aborted) setError(cause instanceof ApiError && cause.status === 404 ? "missing" : "failed");
+    });
+    return () => controller.abort();
+  }, [token]);
 
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">
-        <div className="mx-auto flex w-full max-w-[1312px] items-center justify-between gap-4 px-6 py-6 lg:px-0">
+        <div className="mx-auto flex w-full max-w-[1312px] items-center justify-between gap-3 px-6 py-6 xl:px-0">
           <Logo />
-          <Badge tone={paid ? "paid" : "neutral"}>
-            {paid ? "LUNAS · FILE HD TERBUKA" : "TERKUNCI · MENUNGGU PELUNASAN"}
-          </Badge>
+          {portal && <Badge tone={portal.paid ? "paid" : "neutral"}>
+            {portal.demo ? "DEMO LOKAL" : portal.paid ? "LUNAS" : "TERKUNCI"}
+            {!portal.demo && <span className="hidden sm:inline">{portal.paid ? " · FILE HD TERBUKA" : " · MENUNGGU PELUNASAN"}</span>}
+          </Badge>}
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-[1312px] flex-1 px-6 py-10 lg:px-0">
-        <Outlet />
+        {portal ? <Outlet context={portal} /> : error ? (
+          <div role="alert" className="mx-auto flex max-w-lg flex-col gap-4">
+            <h1 className="text-3xl font-bold">{error === "missing" ? "Portal tidak ditemukan" : "Portal belum bisa dimuat"}</h1>
+            <p className="text-muted">{error === "missing" ? "Minta tautan terbaru dari pemilik karya." : "Periksa koneksi lalu muat ulang portal."}</p>
+            {error === "failed" && <button className={buttonClasses() + " self-start"} onClick={() => window.location.reload()}>Coba lagi</button>}
+          </div>
+        ) : <p role="status">Memuat portal…</p>}
       </main>
 
       <Footer note="Portal privat · Tanpa akun, tanpa kata sandi." />
