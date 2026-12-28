@@ -9,6 +9,10 @@ Ditimpa tiap sesi. Isi: posisi terkini, langkah berikutnya, jebakan. Aturan meng
 - Spec-kit aktif di repo frontend: `specs/001-client-worker-chat/` (spec → plan → tasks, 21 task). Implementasi chat belum mulai.
 - Frontend sudah di-deploy pengguna ke Cloudflare. URL produksi dan koneksi API masih perlu diverifikasi. Branch pengujian frontend memakai `test-backend`.
 
+## Cloudflare
+
+Konfigurasi Cloudflare ada di `wrangler.jsonc`. Build memakai `npm run build`, produksi `npx wrangler deploy`, dan preview branch `npx wrangler preview`. Blok `previews` wajib ada walaupun kosong. Aset berasal dari `dist` dengan fallback SPA untuk membuka langsung `/login` dan `/p/*`. Pertahankan production branch `main` dan uji branch `test-backend` melalui URL preview. Konfigurasi ini belum meneruskan `/api` ke backend Rust.
+
 ## Login Google
 
 1. Di [Google Cloud](https://console.cloud.google.com/apis/credentials), siapkan layar persetujuan dan OAuth client bertipe **Web application**. Daftarkan `http://127.0.0.1:5173/api/auth/google/callback` di **Authorized redirect URIs**. Tambahkan pengguna uji jika diperlukan.

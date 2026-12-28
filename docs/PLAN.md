@@ -6,6 +6,9 @@ Client Portal & Payment Lock. File HD terkunci sampai klien melunasi via QRIS/VA
 
 ## Fase 0 — Fondasi UI ✅
 
+- [x] Konfigurasi Worker `kunci-karya` di `wrangler.jsonc` memakai aset `dist`, fallback SPA, dan blok `previews` untuk branch pengujian.
+- [ ] Verifikasi URL preview Cloudflare setelah build branch berhasil. Backend online belum tersambung.
+
 - [x] Scaffold Vite React-TS + Tailwind v4 + React Router.
 - [x] Design token di `src/index.css` (sesuai sheet Figma).
 - [x] Primitif: `logo`, `button`, `badge`, `card`/`panel`, `field`, `footer`, `preview-image`, `layout`.
